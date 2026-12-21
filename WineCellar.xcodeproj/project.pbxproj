@@ -1,0 +1,582 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		3768A09D4884834EEF63857E /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AE3E8A92F3E052C98FDC31FF /* Foundation.framework */; };
+		A3829D3ED73D4D47FD7EFE64 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AE3E8A92F3E052C98FDC31FF /* Foundation.framework */; };
+		B5E953CA0D911D5DA146D801 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AE3E8A92F3E052C98FDC31FF /* Foundation.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7CE4EA9B5A5A1E33E90E8394 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AF1C20B43A45DE850067D099 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4D85AB439FB2E8EE9F07B0B3;
+			remoteInfo = WineCellar;
+		};
+		BFFF0603DF1B6CA203F11F68 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AF1C20B43A45DE850067D099 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4D85AB439FB2E8EE9F07B0B3;
+			remoteInfo = WineCellar;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		649B1E528EC8AD7196617367 /* WineCellar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WineCellar.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6D211D2667435AA508E2C29B /* WineCellarTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WineCellarTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AE3E8A92F3E052C98FDC31FF /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
+		D8E4A47AF7BFDB1CB09149B9 /* WineCellarUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WineCellarUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		2ABAC61B05D4A0EB54ADFA20 /* WineCellar */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = WineCellar;
+			sourceTree = "<group>";
+		};
+		2F6187A4837EAE27D694B1E9 /* WineCellarUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = WineCellarUITests;
+			sourceTree = "<group>";
+		};
+		A40C1AF9A5756142C8A31446 /* WineCellarTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = WineCellarTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		11492FD71E287320A7B33F9A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A3829D3ED73D4D47FD7EFE64 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		478B00069A2616A65A6B98A1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B5E953CA0D911D5DA146D801 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		75430D9E39762F67861B88A9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3768A09D4884834EEF63857E /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		11CEFBA5C795D1EC7B0C9096 = {
+			isa = PBXGroup;
+			children = (
+				15E099868932FBDBEA73701F /* Products */,
+				4A441C431B18C7E2FB037FA8 /* Frameworks */,
+				2ABAC61B05D4A0EB54ADFA20 /* WineCellar */,
+				A40C1AF9A5756142C8A31446 /* WineCellarTests */,
+				2F6187A4837EAE27D694B1E9 /* WineCellarUITests */,
+			);
+			sourceTree = "<group>";
+		};
+		15E099868932FBDBEA73701F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				649B1E528EC8AD7196617367 /* WineCellar.app */,
+				6D211D2667435AA508E2C29B /* WineCellarTests.xctest */,
+				D8E4A47AF7BFDB1CB09149B9 /* WineCellarUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4A441C431B18C7E2FB037FA8 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				B15769A74F2EBED7A014444E /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		B15769A74F2EBED7A014444E /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				AE3E8A92F3E052C98FDC31FF /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1A721E19C57B613895B752C0 /* WineCellarUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 45F6B94CFDBBA3DC220C449B /* Build configuration list for PBXNativeTarget "WineCellarUITests" */;
+			buildPhases = (
+				01ACC758AAC5FD239EE2E502 /* Sources */,
+				75430D9E39762F67861B88A9 /* Frameworks */,
+				83C396CA4E77C355128D661E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2B9788DD07341C35D7EB689F /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				2F6187A4837EAE27D694B1E9 /* WineCellarUITests */,
+			);
+			name = WineCellarUITests;
+			productName = WineCellarUITests;
+			productReference = D8E4A47AF7BFDB1CB09149B9 /* WineCellarUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		4D85AB439FB2E8EE9F07B0B3 /* WineCellar */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 57B94991ACA6C534A7A919D3 /* Build configuration list for PBXNativeTarget "WineCellar" */;
+			buildPhases = (
+				299D05F3A33A5DAEAB629586 /* Sources */,
+				11492FD71E287320A7B33F9A /* Frameworks */,
+				39EFD62E08C0C134BD6356B5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				2ABAC61B05D4A0EB54ADFA20 /* WineCellar */,
+			);
+			name = WineCellar;
+			productName = WineCellar;
+			productReference = 649B1E528EC8AD7196617367 /* WineCellar.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C6921418D37F254AA62BF17F /* WineCellarTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C3A55FC6C1F5283884C5ADA7 /* Build configuration list for PBXNativeTarget "WineCellarTests" */;
+			buildPhases = (
+				CECCB16632581876B8DDAD0B /* Sources */,
+				478B00069A2616A65A6B98A1 /* Frameworks */,
+				E3DC604AD16D71720E416023 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BC64231A8FF8B25CC906BC46 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A40C1AF9A5756142C8A31446 /* WineCellarTests */,
+			);
+			name = WineCellarTests;
+			productName = WineCellarTests;
+			productReference = 6D211D2667435AA508E2C29B /* WineCellarTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AF1C20B43A45DE850067D099 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					1A721E19C57B613895B752C0 = {
+						TestTargetID = 4D85AB439FB2E8EE9F07B0B3;
+					};
+					C6921418D37F254AA62BF17F = {
+						TestTargetID = 4D85AB439FB2E8EE9F07B0B3;
+					};
+				};
+			};
+			buildConfigurationList = 06ACE2E82320D8F1A3512FED /* Build configuration list for PBXProject "WineCellar" */;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 11CEFBA5C795D1EC7B0C9096;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 15E099868932FBDBEA73701F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4D85AB439FB2E8EE9F07B0B3 /* WineCellar */,
+				C6921418D37F254AA62BF17F /* WineCellarTests */,
+				1A721E19C57B613895B752C0 /* WineCellarUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		39EFD62E08C0C134BD6356B5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		83C396CA4E77C355128D661E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E3DC604AD16D71720E416023 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		01ACC758AAC5FD239EE2E502 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		299D05F3A33A5DAEAB629586 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CECCB16632581876B8DDAD0B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2B9788DD07341C35D7EB689F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = WineCellar;
+			target = 4D85AB439FB2E8EE9F07B0B3 /* WineCellar */;
+			targetProxy = BFFF0603DF1B6CA203F11F68 /* PBXContainerItemProxy */;
+		};
+		BC64231A8FF8B25CC906BC46 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = WineCellar;
+			target = 4D85AB439FB2E8EE9F07B0B3 /* WineCellar */;
+			targetProxy = 7CE4EA9B5A5A1E33E90E8394 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		244245B1A4919A7F98A0471C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.toitoitoi99.winecellaruitests;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = WineCellar;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		270D092EAE813BAA36D59911 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		6EBB1C58EA7EC5989D51C98F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.toitoitoi99.winecellartests;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WineCellar.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WineCellar";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		7BA0A753CC640AD889E83222 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Wine Cellar";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Photograph a wine label to save it with your bottle and read its text on this device.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.toitoitoi99.winecellar;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		86192DAE1C492896639DE3C6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		922EDDAB090EC025F4A51663 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.toitoitoi99.winecellartests;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WineCellar.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WineCellar";
+			};
+			name = Debug;
+		};
+		9901548597BD2CEAADF730DF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.toitoitoi99.winecellaruitests;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = WineCellar;
+			};
+			name = Debug;
+		};
+		A254EDD2B8307500AB7D571F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Wine Cellar";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Photograph a wine label to save it with your bottle and read its text on this device.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.toitoitoi99.winecellar;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		06ACE2E82320D8F1A3512FED /* Build configuration list for PBXProject "WineCellar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				270D092EAE813BAA36D59911 /* Debug */,
+				86192DAE1C492896639DE3C6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		45F6B94CFDBBA3DC220C449B /* Build configuration list for PBXNativeTarget "WineCellarUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				244245B1A4919A7F98A0471C /* Release */,
+				9901548597BD2CEAADF730DF /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		57B94991ACA6C534A7A919D3 /* Build configuration list for PBXNativeTarget "WineCellar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A254EDD2B8307500AB7D571F /* Release */,
+				7BA0A753CC640AD889E83222 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C3A55FC6C1F5283884C5ADA7 /* Build configuration list for PBXNativeTarget "WineCellarTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6EBB1C58EA7EC5989D51C98F /* Release */,
+				922EDDAB090EC025F4A51663 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AF1C20B43A45DE850067D099 /* Project object */;
+}
