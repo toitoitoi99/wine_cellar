@@ -202,6 +202,13 @@
 					1A721E19C57B613895B752C0 = {
 						TestTargetID = 4D85AB439FB2E8EE9F07B0B3;
 					};
+					4D85AB439FB2E8EE9F07B0B3 = {
+						SystemCapabilities = {
+							com.apple.BackgroundModes = { enabled = 1; };
+							com.apple.Push = { enabled = 1; };
+							com.apple.iCloud = { enabled = 1; };
+						};
+					};
 					C6921418D37F254AA62BF17F = {
 						TestTargetID = 4D85AB439FB2E8EE9F07B0B3;
 					};
@@ -398,9 +405,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = WineCellar.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Wine Cellar";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Photograph a wine label to save it with your bottle and read its text on this device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -515,9 +524,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = WineCellar.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Wine Cellar";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Photograph a wine label to save it with your bottle and read its text on this device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

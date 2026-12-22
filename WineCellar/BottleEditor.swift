@@ -111,9 +111,9 @@ struct BottleEditor: View {
                     scanLookup = .automatic
                     openLookup(for: draft)
                 }
-                Button("Keep scans offline", role: .cancel) {}
+                Button("Skip automatic lookups", role: .cancel) {}
             } message: {
-                Text("The search uses the wine name and producer. Vintage is checked on your phone. Your photo and cellar notes stay on this device.")
+                Text("The search uses the wine name and producer. Vinmonopolet never receives your photo or cellar notes. Saved bottles can sync privately through iCloud.")
             }
             .alert("Couldn’t save bottle", isPresented: Binding(
                 get: { saveError != nil },

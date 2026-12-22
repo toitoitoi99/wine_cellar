@@ -8,7 +8,7 @@ final class RetailReferenceTests: XCTestCase {
                                         advice: "Drikkeklar nå, men kan også lagres", drinkFrom: nil, drinkThrough: nil)
 
     @MainActor func testConfirmedListingFillsOnePriceAndKeepsAdviceWithoutInventingYears() throws {
-        let container = try ModelContainer(for: Bottle.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try ModelContainer(for: Bottle.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
         var draft = BottleDraft()
         draft.name = "My white wine"
         let date = Date(timeIntervalSince1970: 1_780_000_000)

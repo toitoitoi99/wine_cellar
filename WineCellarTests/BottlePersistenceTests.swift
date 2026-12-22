@@ -4,7 +4,7 @@ import XCTest
 
 final class BottlePersistenceTests: XCTestCase {
     @MainActor func testGiftRoundTripAndConversionToPurchase() throws {
-        let container = try ModelContainer(for: Bottle.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try ModelContainer(for: Bottle.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
         let context = ModelContext(container)
         var gift = BottleDraft()
         gift.name = "Les Terrasses"

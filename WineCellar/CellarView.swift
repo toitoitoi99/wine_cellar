@@ -5,6 +5,7 @@ struct CellarView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Bottle.createdAt, order: .reverse) private var bottles: [Bottle]
     @State private var adding = false
+    @State private var showingCloudAccount = false
 
     var body: some View {
         NavigationStack {
@@ -43,11 +44,16 @@ struct CellarView: View {
             }
             .navigationTitle("Wine Cellar")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("iCloud sync", systemImage: "icloud") { showingCloudAccount = true }
+                        .accessibilityIdentifier("cellar.icloud")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Add bottle", systemImage: "plus") { adding = true }
                         .accessibilityIdentifier("cellar.add")
                 }
             }
+            .sheet(isPresented: $showingCloudAccount) { CloudAccountView() }
             .sheet(isPresented: $adding) {
                 BottleEditor(draft: BottleDraft(), isEditing: false) { draft in
                     context.insert(Bottle(draft))
