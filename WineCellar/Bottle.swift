@@ -23,6 +23,8 @@ struct BottleDraft {
     var currency = Locale.current.currency?.identifier ?? "USD"
     var drinkFrom = ""
     var drinkThrough = ""
+    var drinkingNote = ""
+    var retailReference: RetailReference?
 
     init() {}
 
@@ -42,6 +44,8 @@ struct BottleDraft {
         currency = bottle.currency
         drinkFrom = bottle.drinkFrom
         drinkThrough = bottle.drinkThrough
+        drinkingNote = bottle.drinkingNote
+        retailReference = bottle.retailReference
     }
 }
 
@@ -63,6 +67,8 @@ final class Bottle {
     var currency = ""
     var drinkFrom = ""
     var drinkThrough = ""
+    var drinkingNote = ""
+    var retailReference: RetailReference?
 
     var acquisition: Acquisition { Acquisition(rawValue: acquisitionValue) ?? .other }
 
@@ -84,6 +90,8 @@ final class Bottle {
         currency = draft.currency
         drinkFrom = draft.drinkFrom
         drinkThrough = draft.drinkThrough
+        drinkingNote = draft.drinkingNote
+        retailReference = draft.retailReference
     }
 
     var drinkingWindow: String? {

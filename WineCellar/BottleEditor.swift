@@ -7,10 +7,21 @@ struct BottleEditor: View {
     @State private var draft: BottleDraft
     @State private var saveError: String?
     @State private var processingLabel = false
+    private enum ScanLookup: String { case ask, automatic, manual }
+    @AppStorage("vinmonopoletScanLookup") private var scanLookup = ScanLookup.ask
+    @State private var askToSearch = false
+    @State private var lookup: Lookup?
     @FocusState private var typing: Bool
 
     private let isEditing: Bool
     private let onSave: (BottleDraft) throws -> Void
+
+    private struct Lookup: Identifiable {
+        let id = UUID()
+        let url: URL
+        let name: String
+        let vintage: String
+    }
 
     init(draft: BottleDraft, isEditing: Bool, onSave: @escaping (BottleDraft) throws -> Void) {
         _draft = State(initialValue: draft)
@@ -21,7 +32,16 @@ struct BottleEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                LabelCaptureView(draft: $draft, isProcessing: $processingLabel)
+                LabelCaptureView(draft: $draft, isProcessing: $processingLabel) { scanned in
+                    guard RetailPage.searchURL(name: scanned.name, producer: scanned.producer, vintage: scanned.vintage) != nil else { return }
+                    switch scanLookup {
+                    case .automatic: openLookup(for: scanned)
+                    case .ask:
+                        scanLookup = .manual
+                        askToSearch = true
+                    case .manual: break
+                    }
+                }
                 Section {
                     textRow("Wine name", text: $draft.name, id: "name")
                     textRow("Producer", text: $draft.producer, id: "producer")
@@ -32,15 +52,35 @@ struct BottleEditor: View {
                 } footer: {
                     Text("Check the label details or enter them by hand. Only the wine name is required.")
                 }
+                Section {
+                    Toggle("Look up after scanning", isOn: Binding(
+                        get: { scanLookup == .automatic },
+                        set: { scanLookup = $0 ? .automatic : .manual }
+                    ))
+                        .accessibilityIdentifier("retail.automatic")
+                    Button("Look up at Vinmonopolet", systemImage: "magnifyingglass") {
+                        openLookup(for: draft)
+                    }
+                    .disabled(processingLabel || RetailPage.searchURL(name: draft.name, producer: draft.producer, vintage: draft.vintage) == nil)
+                    .accessibilityIdentifier("retail.search")
+                } header: {
+                    Text("Norwegian wine lookup")
+                } footer: {
+                    Text("Search Vinmonopolet using the wine details, never your photo or personal notes. Confirm the bottle and size to fill empty fields.")
+                }
+                if let reference = draft.retailReference {
+                    Section("Vinmonopolet listing") { RetailReferenceRows(reference: reference) }
+                }
                 provenance
                 price
                 Section {
                     textRow("From year", text: $draft.drinkFrom, id: "drinkFrom", keyboard: .numberPad)
                     textRow("Through year", text: $draft.drinkThrough, id: "drinkThrough", keyboard: .numberPad)
+                    textRow("Drinking advice", text: $draft.drinkingNote, id: "drinkingNote")
                 } header: {
                     Text("Drinking window")
                 } footer: {
-                    Text("Enter either or both four-digit years from your own notes or the producer’s guidance. Leave unknown years blank.")
+                    Text("Use years when the source gives them. Advice such as “ready now” does not imply a last drinking year.")
                 }
             }
             .navigationTitle(isEditing ? "Edit bottle" : "Add bottle")
@@ -59,6 +99,21 @@ struct BottleEditor: View {
                     Spacer()
                     Button("Done") { typing = false }
                 }
+            }
+            .sheet(item: $lookup) { request in
+                RetailLookupView(searchURL: request.url, name: request.name, vintage: request.vintage) { product in
+                    draft.applyRetailSuggestion(product)
+                }
+            }
+            .confirmationDialog("Look up this wine at Vinmonopolet?", isPresented: $askToSearch, titleVisibility: .visible) {
+                Button("Look up this bottle") { openLookup(for: draft) }
+                Button("Always look up after scanning") {
+                    scanLookup = .automatic
+                    openLookup(for: draft)
+                }
+                Button("Keep scans offline", role: .cancel) {}
+            } message: {
+                Text("The search uses the wine name and producer. Vintage is checked on your phone. Your photo and cellar notes stay on this device.")
             }
             .alert("Couldn’t save bottle", isPresented: Binding(
                 get: { saveError != nil },
@@ -125,6 +180,12 @@ struct BottleEditor: View {
                 .accessibilityLabel(Text(title))
                 .accessibilityIdentifier("editor.\(id)")
         }
+    }
+
+    private func openLookup(for bottle: BottleDraft) {
+        guard let url = RetailPage.searchURL(name: bottle.name, producer: bottle.producer, vintage: bottle.vintage) else { return }
+        typing = false
+        lookup = Lookup(url: url, name: bottle.name.isEmpty ? bottle.producer : bottle.name, vintage: bottle.vintage)
     }
 
     private func save() {

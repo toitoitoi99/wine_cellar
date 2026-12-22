@@ -85,6 +85,10 @@ private struct BottleDetail: View {
             Section("Cellar notes") {
                 LabeledContent("Price range", value: bottle.priceRange ?? "Not recorded")
                 LabeledContent("Drink", value: bottle.drinkingWindow ?? "Not recorded")
+                if !bottle.drinkingNote.isEmpty { LabeledContent("Drinking advice", value: bottle.drinkingNote) }
+            }
+            if let reference = bottle.retailReference {
+                Section("Vinmonopolet listing") { RetailReferenceRows(reference: reference) }
             }
             if !bottle.recognizedText.isEmpty {
                 Section("On the label") { Text(bottle.recognizedText).textSelection(.enabled) }

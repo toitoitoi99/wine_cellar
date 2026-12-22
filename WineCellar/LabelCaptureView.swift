@@ -7,6 +7,7 @@ import UIKit
 struct LabelCaptureView: View {
     @Binding var draft: BottleDraft
     @Binding var isProcessing: Bool
+    let onLabelRead: (BottleDraft) -> Void
     @Environment(\.openURL) private var openURL
     @State private var selection: PhotosPickerItem?
     @State private var pending: Work?
@@ -25,9 +26,10 @@ struct LabelCaptureView: View {
         var offersSettings = false
     }
 
-    init(draft: Binding<BottleDraft>, isProcessing: Binding<Bool>) {
+    init(draft: Binding<BottleDraft>, isProcessing: Binding<Bool>, onLabelRead: @escaping (BottleDraft) -> Void) {
         _draft = draft
         _isProcessing = isProcessing
+        self.onLabelRead = onLabelRead
     }
 
     var body: some View {
@@ -160,6 +162,7 @@ struct LabelCaptureView: View {
                 report("Photo attached. No label text was found; you can enter the details manually.")
             } else {
                 report("Label read. Review the bottle details before saving.")
+                onLabelRead(updated)
             }
         } catch {
             guard current(work) else { return }
