@@ -3,7 +3,9 @@ import SwiftUI
 
 struct CellarView: View {
     @Environment(\.modelContext) private var context
-    @Query(sort: \Bottle.createdAt, order: .reverse) private var bottles: [Bottle]
+    @Query(filter: #Predicate<Bottle> { $0.drunkOn == nil }, sort: \Bottle.createdAt, order: .reverse)
+    private var bottles: [Bottle]
+    private enum Destination: Hashable { case history }
     @State private var adding = false
     @State private var showingCloudAccount = false
     @Environment(\.scenePhase) private var phase
@@ -17,7 +19,7 @@ struct CellarView: View {
             Group {
                 if bottles.isEmpty {
                     ContentUnavailableView {
-                        Label("Your first bottle", systemImage: "wineglass")
+                        Label("Your cellar is empty", systemImage: "wineglass")
                     } description: {
                         Text("Scan the label, note where the bottle came from, and choose when to open it.")
                     } actions: {
@@ -31,6 +33,7 @@ struct CellarView: View {
             }
             .navigationTitle("Wine Cellar")
             .navigationDestination(for: Bottle.self) { bottle in BottleDetail(bottle: bottle) }
+            .navigationDestination(for: Destination.self) { _ in DrinkingHistory() }
             .onChange(of: phase) { _, phase in
                 if phase == .active { year = Self.currentYear }
             }
@@ -41,6 +44,12 @@ struct CellarView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("iCloud sync", systemImage: "icloud") { showingCloudAccount = true }
                         .accessibilityIdentifier("cellar.icloud")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(value: Destination.history) {
+                        Label("Drinking history", systemImage: "clock.arrow.circlepath")
+                    }
+                    .accessibilityIdentifier("cellar.history")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Add bottle", systemImage: "plus") { adding = true }
@@ -139,6 +148,12 @@ private struct BottleDetail: View {
     @Environment(\.modelContext) private var context
     let bottle: Bottle
     @State private var editing = false
+    @Environment(\.dismiss) private var dismiss
+    @State private var showingTasting = false
+    @State private var recorded = false
+    @State private var confirmingDelete = false
+    @State private var confirmingReturn = false
+    @State private var actionError: String?
 
     var body: some View {
         List {
@@ -152,6 +167,21 @@ private struct BottleDetail: View {
                 if !bottle.producer.isEmpty { LabeledContent("Producer", value: bottle.producer) }
                 if !bottle.vintage.isEmpty { LabeledContent("Vintage", value: bottle.vintage) }
                 if !bottle.region.isEmpty { LabeledContent("Wine origin", value: bottle.region) }
+            }
+            if let date = bottle.drunkOn {
+                Section("Tasting") {
+                    LabeledContent("Date drunk", value: date.formatted(date: .abbreviated, time: .omitted))
+                    if let rating = bottle.rating { LabeledContent("Rating", value: "\(rating)/5") }
+                    if !bottle.sharedWith.isEmpty { LabeledContent("Shared with", value: bottle.sharedWith) }
+                    if !bottle.tastingNotes.isEmpty { Text(bottle.tastingNotes).textSelection(.enabled) }
+                    Button("Edit tasting") { showingTasting = true }.accessibilityIdentifier("bottle.editTasting")
+                    Button("Return to cellar") { confirmingReturn = true }.accessibilityIdentifier("bottle.restore")
+                }
+            } else {
+                Section {
+                    Button("Mark as drunk", systemImage: "wineglass") { showingTasting = true }
+                        .accessibilityIdentifier("bottle.drink")
+                }
             }
             Section("How it arrived") {
                 LabeledContent("Acquisition", value: bottle.acquisition.rawValue)
@@ -170,17 +200,52 @@ private struct BottleDetail: View {
             if !bottle.recognizedText.isEmpty {
                 Section("On the label") { Text(bottle.recognizedText).textSelection(.enabled) }
             }
+            Section {
+                Button("Delete permanently", role: .destructive) { confirmingDelete = true }
+                    .accessibilityIdentifier("bottle.delete")
+            }
         }
         .navigationTitle("Bottle details")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Button("Edit") { editing = true }.accessibilityIdentifier("bottle.edit")
         }
+        .sheet(isPresented: $showingTasting, onDismiss: {
+            if recorded { dismiss() }
+        }) {
+            TastingEditor(bottle: bottle) { recorded = true }
+        }
+        .alert("Return to cellar?", isPresented: $confirmingReturn) {
+            Button("Cancel", role: .cancel) {}
+            Button("Return to cellar") { perform { bottle.returnToCellar() } }
+        } message: {
+            Text("This will undo the tasting and remove its date, rating, notes and companions. The original bottle details will be kept.")
+        }
+        .alert("Delete this bottle permanently?", isPresented: $confirmingDelete) {
+            Button("Cancel", role: .cancel) {}
+            Button("Delete permanently", role: .destructive) { perform { context.delete(bottle) } }
+        } message: {
+            Text("“\(bottle.name)” and its label photo and tasting details will be removed from this device and synced devices. This cannot be undone.")
+        }
+        .alert("Couldn’t update bottle", isPresented: Binding(get: { actionError != nil }, set: { if !$0 { actionError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(actionError ?? "") }
         .sheet(isPresented: $editing) {
             BottleEditor(draft: BottleDraft(bottle), isEditing: true) { draft in
                 bottle.apply(draft)
                 do { try context.save() } catch { context.rollback(); throw error }
             }
+        }
+    }
+
+    private func perform(_ change: () -> Void) {
+        change()
+        do {
+            try context.save()
+            dismiss()
+        } catch {
+            context.rollback()
+            actionError = error.localizedDescription
         }
     }
 }

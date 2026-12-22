@@ -70,6 +70,19 @@ final class Bottle {
     var drinkingNote = ""
     var retailReference: RetailReference?
 
+    // A nil date means this physical bottle is still in the cellar.
+    var drunkOn: Date?
+    var rating: Int?
+    var tastingNotes = ""
+    var sharedWith = ""
+
+    func returnToCellar() {
+        drunkOn = nil
+        rating = nil
+        tastingNotes = ""
+        sharedWith = ""
+    }
+
     var acquisition: Acquisition { Acquisition(rawValue: acquisitionValue) ?? .other }
 
     init(_ draft: BottleDraft) { apply(draft) }

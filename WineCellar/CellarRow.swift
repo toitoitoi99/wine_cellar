@@ -30,7 +30,15 @@ struct CellarRow: View {
                 Text(bottle.name).font(.headline)
                 let subtitle = [bottle.producer, bottle.vintage, bottle.region].filter { !$0.isEmpty }.joined(separator: " · ")
                 if !subtitle.isEmpty { Text(subtitle).foregroundStyle(.secondary).font(.subheadline) }
-                if let window = bottle.drinkingWindow {
+                if let date = bottle.drunkOn {
+                    HStack {
+                        Text(date, format: .dateTime.day().month().year())
+                        if let rating = bottle.rating {
+                            Label("\(rating)/5", systemImage: "star.fill")
+                        }
+                    }
+                    .font(.caption).foregroundStyle(Color.cellarAccent)
+                } else if let window = bottle.drinkingWindow {
                     Text("Drink: \(window)").font(.caption).foregroundStyle(Color.cellarAccent)
                 } else if !bottle.drinkingNote.isEmpty {
                     Text(bottle.drinkingNote).lineLimit(2).font(.caption).foregroundStyle(Color.cellarAccent)
