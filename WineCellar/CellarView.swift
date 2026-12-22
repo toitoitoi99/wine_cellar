@@ -6,6 +6,11 @@ struct CellarView: View {
     @Query(sort: \Bottle.createdAt, order: .reverse) private var bottles: [Bottle]
     @State private var adding = false
     @State private var showingCloudAccount = false
+    @Environment(\.scenePhase) private var phase
+    @State private var selection = CellarSelection()
+    @State private var year = Self.currentYear
+
+    private static var currentYear: Int { Calendar(identifier: .gregorian).component(.year, from: .now) }
 
     var body: some View {
         NavigationStack {
@@ -21,28 +26,17 @@ struct CellarView: View {
                             .accessibilityIdentifier("cellar.firstBottle")
                     }
                 } else {
-                    List {
-                        Section("\(bottles.count) \(bottles.count == 1 ? "bottle" : "bottles")") {
-                            ForEach(bottles) { bottle in
-                                NavigationLink {
-                                    BottleDetail(bottle: bottle)
-                                } label: {
-                                    VStack(alignment: .leading, spacing: 5) {
-                                        Text(bottle.name).font(.headline)
-                                        let subtitle = [bottle.producer, bottle.vintage, bottle.region].filter { !$0.isEmpty }.joined(separator: " · ")
-                                        if !subtitle.isEmpty { Text(subtitle).foregroundStyle(.secondary).font(.subheadline) }
-                                        if let window = bottle.drinkingWindow {
-                                            Label(window, systemImage: "wineglass").font(.caption).foregroundStyle(Color.cellarAccent)
-                                        }
-                                    }
-                                    .padding(.vertical, 4)
-                                }
-                            }
-                        }
-                    }
+                    cellarList
                 }
             }
             .navigationTitle("Wine Cellar")
+            .navigationDestination(for: Bottle.self) { bottle in BottleDetail(bottle: bottle) }
+            .onChange(of: phase) { _, phase in
+                if phase == .active { year = Self.currentYear }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+                year = Self.currentYear
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("iCloud sync", systemImage: "icloud") { showingCloudAccount = true }
@@ -61,6 +55,83 @@ struct CellarView: View {
                 }
             }
         }
+    }
+
+    private var cellarList: some View {
+        let results = selection.results(in: bottles, year: year)
+        let total = "\(bottles.count) \(bottles.count == 1 ? "bottle" : "bottles")"
+        return List {
+            HStack {
+                Text(results.count == bottles.count ? total : "\(results.count) of \(total)")
+                    .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+                Spacer()
+                filterMenu
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+            if results.count == 0 {
+                ContentUnavailableView {
+                    Label("No matching bottles", systemImage: "magnifyingglass")
+                } description: {
+                    Text("Try a different search or clear your filters.")
+                } actions: {
+                    Button("Show all bottles") { selection = CellarSelection() }
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("cellar.reset")
+                }
+                .listRowBackground(Color.clear)
+            } else {
+                if !results.ready.isEmpty {
+                    section("Ready to drink", bottles: results.ready)
+                }
+                if !results.remaining.isEmpty {
+                    section(selection.status?.rawValue ?? (results.ready.isEmpty ? "Bottles" : "Other bottles"),
+                            bottles: results.remaining)
+                }
+            }
+        }
+        .searchable(text: $selection.search, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Wine, producer, region or vintage")
+    }
+
+    private func section(_ title: String, bottles: [Bottle]) -> some View {
+        Section {
+            ForEach(bottles) { bottle in
+                NavigationLink(value: bottle) { CellarRow(bottle: bottle) }
+            }
+        } header: {
+            Text("\(title) · \(bottles.count)")
+                .font(.headline).foregroundStyle(.primary).textCase(nil)
+        }
+    }
+
+    private var filterMenu: some View {
+        Menu {
+            Picker("Drinking status", selection: $selection.status) {
+                Text("All drinking windows").tag(nil as DrinkingStatus?)
+                ForEach(DrinkingStatus.allCases, id: \.self) { status in
+                    Text(status.rawValue).tag(Optional(status))
+                }
+            }
+            Picker("Acquisition", selection: $selection.acquisition) {
+                Text("All sources").tag(nil as Acquisition?)
+                ForEach(Acquisition.allCases) { source in
+                    Text(source.rawValue).tag(Optional(source))
+                }
+            }
+            if selection.hasFilters {
+                Button("Clear filters") {
+                    selection.status = nil
+                    selection.acquisition = nil
+                }
+            }
+        } label: {
+            let labels = [selection.status?.rawValue, selection.acquisition?.rawValue].compactMap { $0 }
+            Label(labels.isEmpty ? "Filters" : labels.joined(separator: " · "),
+                  systemImage: selection.hasFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                .font(.subheadline.weight(.semibold))
+        }
+        .accessibilityIdentifier("cellar.filters")
     }
 }
 
