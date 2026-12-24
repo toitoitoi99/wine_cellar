@@ -43,17 +43,19 @@ final class CellarSelectionTests: XCTestCase {
         let bottles = [bought, later, gift]
         var selection = CellarSelection()
         let all = selection.results(in: bottles, year: 2026)
-        XCTAssertEqual(all.ready, [bought, gift])
-        XCTAssertEqual(all.remaining, [later])
+        XCTAssertEqual(all.ready.map(\.bottles), [[bought, later, gift]])
+        XCTAssertEqual(all.readyCount, 2)
+        XCTAssertEqual(all.count, 3)
+        XCTAssertTrue(all.remaining.isEmpty)
         selection.search = "  cuvee Rhone 2019 MOREL "
         selection.acquisition = .gift
         selection.status = .ready
         let matches = selection.results(in: bottles, year: 2026)
-        XCTAssertEqual(matches.ready, [gift])
+        XCTAssertEqual(matches.ready.map(\.bottles), [[gift]])
         XCTAssertTrue(matches.remaining.isEmpty)
         selection.search = "emilie Paris"
         selection.status = .later
-        XCTAssertEqual(selection.results(in: bottles, year: 2026).remaining, [later])
+        XCTAssertEqual(selection.results(in: bottles, year: 2026).remaining.map(\.bottles), [[later]])
         selection.acquisition = .purchase
         XCTAssertEqual(selection.results(in: bottles, year: 2026).count, 0)
     }

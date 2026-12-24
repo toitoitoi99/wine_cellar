@@ -32,15 +32,39 @@ struct CellarSelection {
 
     var hasFilters: Bool { status != nil || acquisition != nil }
 
+    struct WineKey: Hashable {
+        private let name: String
+        private let producer: String
+        private let vintage: String
+
+        init(_ bottle: Bottle) {
+            func normalize(_ text: String) -> String {
+                text.split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()
+            }
+            name = normalize(bottle.name)
+            producer = normalize(bottle.producer)
+            vintage = normalize(bottle.vintage)
+        }
+    }
+
+    struct WineGroup: Identifiable {
+        let id: WineKey
+        var bottles: [Bottle] = []
+        var readyCount = 0
+    }
+
     struct Results {
-        var ready: [Bottle] = []
-        var remaining: [Bottle] = []
-        var count: Int { ready.count + remaining.count }
+        var ready: [WineGroup] = []
+        var remaining: [WineGroup] = []
+        var readyCount = 0
+        var remainingCount = 0
+        var count = 0
     }
 
     func results(in bottles: [Bottle], year: Int) -> Results {
         let terms = search.split(whereSeparator: \.isWhitespace).map(String.init)
-        var matches = Results()
+        var indices: [WineKey: Int] = [:]
+        var groups: [WineGroup] = []
         for bottle in bottles {
             if let acquisition, acquisition != bottle.acquisition { continue }
             if !terms.isEmpty {
@@ -49,10 +73,26 @@ struct CellarSelection {
             }
             let readiness = DrinkingStatus(bottle, year: year)
             if let status, readiness != status { continue }
-            if readiness == .ready {
-                matches.ready.append(bottle)
+            let key = WineKey(bottle)
+            let index = indices[key] ?? groups.count
+            if index == groups.count {
+                indices[key] = index
+                groups.append(WineGroup(id: key))
+            }
+            groups[index].bottles.append(bottle)
+            if readiness == .ready { groups[index].readyCount += 1 }
+        }
+
+        // A mixed group appears once, with the number actually ready shown separately.
+        var matches = Results()
+        for group in groups {
+            matches.count += group.bottles.count
+            if group.readyCount > 0 {
+                matches.ready.append(group)
+                matches.readyCount += group.readyCount
             } else {
-                matches.remaining.append(bottle)
+                matches.remaining.append(group)
+                matches.remainingCount += group.bottles.count
             }
         }
         return matches

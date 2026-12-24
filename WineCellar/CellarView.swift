@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct CellarView: View {
-    @Environment(\.modelContext) private var context
+    @State private var restocking: Bottle?
     @Query(filter: #Predicate<Bottle> { $0.drunkOn == nil }, sort: \Bottle.createdAt, order: .reverse)
     private var bottles: [Bottle]
     private enum Destination: Hashable { case history }
@@ -57,11 +57,11 @@ struct CellarView: View {
                 }
             }
             .sheet(isPresented: $showingCloudAccount) { CloudAccountView() }
+            .sheet(item: $restocking) { bottle in
+                BottleEditor(action: .restock(bottle))
+            }
             .sheet(isPresented: $adding) {
-                BottleEditor(draft: BottleDraft(), isEditing: false) { draft in
-                    context.insert(Bottle(draft))
-                    do { try context.save() } catch { context.rollback(); throw error }
-                }
+                BottleEditor(action: .add)
             }
         }
     }
@@ -91,11 +91,11 @@ struct CellarView: View {
                 .listRowBackground(Color.clear)
             } else {
                 if !results.ready.isEmpty {
-                    section("Ready to drink", bottles: results.ready)
+                    section("Ready to drink", groups: results.ready, count: results.readyCount)
                 }
                 if !results.remaining.isEmpty {
                     section(selection.status?.rawValue ?? (results.ready.isEmpty ? "Bottles" : "Other bottles"),
-                            bottles: results.remaining)
+                            groups: results.remaining, count: results.remainingCount)
                 }
             }
         }
@@ -103,13 +103,13 @@ struct CellarView: View {
                     prompt: "Wine, producer, region or vintage")
     }
 
-    private func section(_ title: String, bottles: [Bottle]) -> some View {
+    private func section(_ title: String, groups: [CellarSelection.WineGroup], count: Int) -> some View {
         Section {
-            ForEach(bottles) { bottle in
-                NavigationLink(value: bottle) { CellarRow(bottle: bottle) }
+            ForEach(groups) { group in
+                WineInventoryRow(group: group, year: year) { restocking = $0 }
             }
         } header: {
-            Text("\(title) · \(bottles.count)")
+            Text("\(title) · \(count)")
                 .font(.headline).foregroundStyle(.primary).textCase(nil)
         }
     }
@@ -148,6 +148,7 @@ private struct BottleDetail: View {
     @Environment(\.modelContext) private var context
     let bottle: Bottle
     @State private var editing = false
+    @State private var restocking = false
     @Environment(\.dismiss) private var dismiss
     @State private var showingTasting = false
     @State private var recorded = false
@@ -182,6 +183,10 @@ private struct BottleDetail: View {
                     Button("Mark as drunk", systemImage: "wineglass") { showingTasting = true }
                         .accessibilityIdentifier("bottle.drink")
                 }
+            }
+            Section {
+                Button("Add more bottles", systemImage: "plus.circle") { restocking = true }
+                    .accessibilityIdentifier("bottle.addMore")
             }
             Section("How it arrived") {
                 LabeledContent("Acquisition", value: bottle.acquisition.rawValue)
@@ -230,12 +235,8 @@ private struct BottleDetail: View {
         .alert("Couldn’t update bottle", isPresented: Binding(get: { actionError != nil }, set: { if !$0 { actionError = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(actionError ?? "") }
-        .sheet(isPresented: $editing) {
-            BottleEditor(draft: BottleDraft(bottle), isEditing: true) { draft in
-                bottle.apply(draft)
-                do { try context.save() } catch { context.rollback(); throw error }
-            }
-        }
+        .sheet(isPresented: $editing) { BottleEditor(action: .edit(bottle)) }
+        .sheet(isPresented: $restocking) { BottleEditor(action: .restock(bottle)) }
     }
 
     private func perform(_ change: () -> Void) {

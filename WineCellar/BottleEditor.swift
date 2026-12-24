@@ -1,9 +1,12 @@
 import Foundation
+import SwiftData
 import SwiftUI
 
 struct BottleEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @Environment(\.modelContext) private var context
+    @State private var quantity = 1
     @State private var draft: BottleDraft
     @State private var saveError: String?
     @State private var processingLabel = false
@@ -13,8 +16,7 @@ struct BottleEditor: View {
     @State private var lookup: Lookup?
     @FocusState private var typing: Bool
 
-    private let isEditing: Bool
-    private let onSave: (BottleDraft) throws -> Void
+    private let action: BottleAction
 
     private struct Lookup: Identifiable {
         let id = UUID()
@@ -23,15 +25,32 @@ struct BottleEditor: View {
         let vintage: String
     }
 
-    init(draft: BottleDraft, isEditing: Bool, onSave: @escaping (BottleDraft) throws -> Void) {
-        _draft = State(initialValue: draft)
-        self.isEditing = isEditing
-        self.onSave = onSave
+    init(action: BottleAction) {
+        self.action = action
+        _draft = State(initialValue: action.draft)
     }
 
     var body: some View {
         NavigationStack {
             Form {
+                if action.addsBottles {
+                    Section {
+                        Stepper("Quantity: \(quantity)", value: $quantity, in: 1...999)
+                            .accessibilityIdentifier("editor.quantity")
+                        HStack {
+                            Text("Quick pick").foregroundStyle(.secondary)
+                            Spacer()
+                            ForEach([1, 6, 12], id: \.self) { count in
+                                Button("\(count)") { quantity = count }
+                                    .buttonStyle(.bordered)
+                                    .accessibilityLabel("Set quantity to \(count)")
+                                    .accessibilityIdentifier("editor.quantity.\(count)")
+                            }
+                        }
+                    } footer: {
+                        Text("Each bottle gets its own record. Enter the price per bottle.")
+                    }
+                }
                 LabelCaptureView(draft: $draft, isProcessing: $processingLabel) { scanned in
                     guard RetailPage.searchURL(name: scanned.name, producer: scanned.producer, vintage: scanned.vintage) != nil else { return }
                     switch scanLookup {
@@ -83,7 +102,7 @@ struct BottleEditor: View {
                     Text("Use years when the source gives them. Advice such as “ready now” does not imply a last drinking year.")
                 }
             }
-            .navigationTitle(isEditing ? "Edit bottle" : "Add bottle")
+            .navigationTitle(action.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -91,7 +110,7 @@ struct BottleEditor: View {
                         .accessibilityIdentifier("editor.cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save)
+                    Button(quantity == 1 ? "Save" : "Save \(quantity)", action: save)
                         .disabled(processingLabel)
                         .accessibilityIdentifier("editor.save")
                 }
@@ -191,7 +210,7 @@ struct BottleEditor: View {
     private func save() {
         typing = false
         do {
-            try onSave(BottleEntry.validated(draft, locale: locale))
+            try action.save(BottleEntry.validated(draft, locale: locale), quantity: quantity, in: context)
             dismiss()
         } catch {
             saveError = error.localizedDescription
