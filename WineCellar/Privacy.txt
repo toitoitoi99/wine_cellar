@@ -1,0 +1,23 @@
+Wine Cellar privacy policy
+
+Your cellar
+
+Wine Cellar stores your bottle details, label images, recognized text and tasting history on your device. When iCloud is enabled for Wine Cellar, Apple also stores these records in your private iCloud database to sync across your devices. The developer has no access to that database. The app has no advertising or analytics and does not track you.
+
+Photos and camera
+
+Taking a photo or choosing an image is optional. Your device reads the label. You can enter details by hand and change camera access in Settings.
+
+Optional wine searches
+
+When you request a lookup or enable automatic lookup, the app sends search terms from the wine name and producer to Vinmonopolet. Like other websites, it receives your IP address and may use cookies. Its own privacy policy applies. The in-app browser uses a temporary session. Wine Cellar does not send your photos or cellar notes to the retailer.
+
+Turn off “Look up after scanning” in the bottle editor to stop automatic searches. This preference is saved on this device.
+
+Keeping and deleting records
+
+Records stay in your cellar or drinking history until you delete them. Open a bottle and choose “Delete permanently” to remove its record. Deletions sync when iCloud is enabled. You can manage iCloud storage and sync in Settings. Removing the app does not necessarily delete iCloud data.
+
+Support and privacy questions
+
+Contact the developer at https://github.com/toitoitoi99/wine_cellar/issues. Posts are public and subject to GitHub’s privacy policy. Do not include personal information, photos or cellar records.
