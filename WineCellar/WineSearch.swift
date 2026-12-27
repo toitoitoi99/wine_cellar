@@ -13,7 +13,9 @@ struct WineSearch: Equatable, Identifiable {
     private var position = 0
     var query: String { terms[position] }
 
-    var url: URL {
+    var url: URL { Self.url(for: query) }
+
+    static func url(for query: String) -> URL {
         var url = URLComponents(string: "https://www.vinmonopolet.no/search")!
         url.queryItems = [URLQueryItem(name: "q", value: query)]
         url.percentEncodedQuery = url.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")

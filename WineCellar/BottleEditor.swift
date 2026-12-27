@@ -10,9 +10,8 @@ struct BottleEditor: View {
     @State private var draft: BottleDraft
     @State private var saveError: String?
     @State private var processingLabel = false
-    private enum ScanLookup: String { case ask, automatic, manual }
-    @AppStorage("vinmonopoletScanLookup") private var scanLookup = ScanLookup.ask
-    @State private var askToSearch = false
+    @State private var destination = LabelDestination.vinmonopolet
+    @State private var reviewSearch = false
     @State private var lookup: WineSearch?
     @State private var vintageLookup: WineSearch?
     @State private var windowAfterRetail = false
@@ -57,8 +56,8 @@ struct BottleEditor: View {
                         Text("Each bottle gets its own record. Enter the price per bottle.")
                     }
                 }
-                LabelCaptureView(draft: $draft, isProcessing: $processingLabel, barcodeProduct: barcodeProduct,
-                                 onBarcode: showBarcode) { scanned, suggestions in
+                LabelCaptureView(destination: $destination, draft: $draft, isProcessing: $processingLabel,
+                                 barcodeProduct: barcodeProduct, onBarcode: showBarcode) { scanned, suggestions in
                     scannedTitle = suggestions.name
                     labelYears = suggestions.vintageCandidates
                     if labelYears.count > 1 || (!labelYears.isEmpty && !labelYears.contains(scanned.vintage)) {
@@ -81,17 +80,18 @@ struct BottleEditor: View {
                         }
                     }
                     textRow("Wine region", text: $draft.region, id: "region")
+                    Button("Search for wine", systemImage: "magnifyingglass") {
+                        typing = false
+                        reviewSearch = true
+                    }
+                    .accessibilityIdentifier("search.review")
+                    .disabled(processingLabel)
                 } header: {
                     Text("Wine")
                 } footer: {
                     Text("Check the label details or enter them by hand. Only the wine name is required.")
                 }
                 Section {
-                    Toggle("Look up after scanning", isOn: Binding(
-                        get: { scanLookup == .automatic },
-                        set: { scanLookup = $0 ? .automatic : .manual }
-                    ))
-                        .accessibilityIdentifier("retail.automatic")
                     Button("Look up at Vinmonopolet", systemImage: "magnifyingglass") {
                         openLookup(for: draft)
                     }
@@ -209,15 +209,8 @@ struct BottleEditor: View {
                     searchAfterBarcode = shouldSearch
                 }
             }
-            .confirmationDialog("Look up this wine at Vinmonopolet?", isPresented: $askToSearch, titleVisibility: .visible) {
-                Button("Look up this bottle") { openLookup(for: draft) }
-                Button("Always look up after scanning") {
-                    scanLookup = .automatic
-                    openLookup(for: draft)
-                }
-                Button("Skip automatic lookups", role: .cancel) {}
-            } message: {
-                Text("Vinmonopolet receives search terms from the wine name, vintage and producer, never your photo or cellar notes. Saved bottles can sync privately through iCloud.")
+            .sheet(isPresented: $reviewSearch) {
+                LabelSearchView(destination: $destination, search: WineSearch(draft))
             }
             .alert("Couldn’t save bottle", isPresented: Binding(
                 get: { saveError != nil },
@@ -287,18 +280,12 @@ struct BottleEditor: View {
     }
 
     private func afterLabel(_ scanned: BottleDraft) {
-        if (scanned.name.isEmpty || scanned.producer.isEmpty),
+        typing = false
+        if scanned.name.isEmpty && scanned.producer.isEmpty,
            let code = LabelSuggestions.barcode(in: scanned.recognizedText), code != barcodeProduct?.code {
             showBarcode(code)
-            return
-        }
-        guard WineSearch(scanned) != nil else { return }
-        switch scanLookup {
-        case .automatic: openLookup(for: scanned)
-        case .ask:
-            scanLookup = .manual
-            askToSearch = true
-        case .manual: break
+        } else {
+            reviewSearch = true
         }
     }
 
