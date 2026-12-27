@@ -2,7 +2,7 @@ import SwiftUI
 
 struct CellarRow: View {
     let bottle: Bottle
-    var readyCount: Int?
+    var drinkingSummary: String?
     @Environment(\.displayScale) private var scale
     @State private var thumbnail: UIImage?
 
@@ -39,10 +39,8 @@ struct CellarRow: View {
                         }
                     }
                     .font(.caption).foregroundStyle(Color.cellarAccent)
-                } else if let readyCount, readyCount > 0 {
-                    Text("\(readyCount) ready to drink").font(.caption).foregroundStyle(Color.cellarAccent)
-                } else if let window = bottle.drinkingWindow {
-                    Text("Drink: \(window)").font(.caption).foregroundStyle(Color.cellarAccent)
+                } else if let drinkingSummary {
+                    Text(drinkingSummary).font(.subheadline.weight(.semibold)).foregroundStyle(Color.cellarAccent)
                 } else if !bottle.drinkingNote.isEmpty {
                     Text(bottle.drinkingNote).lineLimit(2).font(.caption).foregroundStyle(Color.cellarAccent)
                 }

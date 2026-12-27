@@ -185,6 +185,15 @@ private struct BottleDetail: View {
                 if !bottle.vintage.isEmpty { LabeledContent("Vintage", value: bottle.vintage) }
                 if !bottle.region.isEmpty { LabeledContent("Wine origin", value: bottle.region) }
             }
+            if bottle.drunkOn == nil {
+                Section("When to drink") {
+                    DrinkingGuidance(plan: bottle.drinkingPlan(year: DrinkingEstimate.currentYear),
+                                     retailerAdvice: bottle.listedAdvice, vintage: bottle.vintage)
+                    if !bottle.drinkingNote.isEmpty && bottle.listedAdvice == nil {
+                        LabeledContent("Drinking advice", value: bottle.drinkingNote)
+                    }
+                }
+            }
             if let date = bottle.drunkOn {
                 Section("Tasting") {
                     LabeledContent("Date drunk", value: date.formatted(date: .abbreviated, time: .omitted))
@@ -212,8 +221,10 @@ private struct BottleDetail: View {
             }
             Section("Cellar notes") {
                 LabeledContent("Price range", value: bottle.priceRange ?? "Not recorded")
-                LabeledContent("Drink", value: bottle.drinkingWindow ?? "Not recorded")
-                if !bottle.drinkingNote.isEmpty { LabeledContent("Drinking advice", value: bottle.drinkingNote) }
+                if bottle.drunkOn != nil {
+                    if let window = bottle.drinkingWindow { LabeledContent("Drink", value: window) }
+                    if !bottle.drinkingNote.isEmpty { LabeledContent("Drinking advice", value: bottle.drinkingNote) }
+                }
             }
             if let reference = bottle.retailReference {
                 Section("Vinmonopolet listing") { RetailReferenceRows(reference: reference) }

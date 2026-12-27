@@ -13,16 +13,22 @@ struct BottleEditor: View {
     private enum ScanLookup: String { case ask, automatic, manual }
     @AppStorage("vinmonopoletScanLookup") private var scanLookup = ScanLookup.ask
     @State private var askToSearch = false
-    @State private var lookup: Lookup?
+    @State private var lookup: WineSearch?
+    @State private var vintageLookup: WineSearch?
+    @State private var windowAfterRetail = false
+    @State private var barcode: BarcodeReview.Scan?
+    @State private var searchAfterBarcode = false
+    @State private var barcodeProduct: BarcodeProduct?
+    @State private var lastBarcode: String?
+    @State private var scannedTitle: String?
+    @State private var labelYears: [String] = []
+    @State private var chooseVintage = false
     @FocusState private var typing: Bool
 
     private let action: BottleAction
 
-    private struct Lookup: Identifiable {
-        let id = UUID()
-        let url: URL
-        let name: String
-        let vintage: String
+    private var canSearch: Bool {
+        draft.name.contains(where: \.isLetter) || draft.producer.contains(where: \.isLetter)
     }
 
     init(action: BottleAction) {
@@ -51,20 +57,29 @@ struct BottleEditor: View {
                         Text("Each bottle gets its own record. Enter the price per bottle.")
                     }
                 }
-                LabelCaptureView(draft: $draft, isProcessing: $processingLabel) { scanned in
-                    guard RetailPage.searchURL(name: scanned.name, producer: scanned.producer, vintage: scanned.vintage) != nil else { return }
-                    switch scanLookup {
-                    case .automatic: openLookup(for: scanned)
-                    case .ask:
-                        scanLookup = .manual
-                        askToSearch = true
-                    case .manual: break
+                LabelCaptureView(draft: $draft, isProcessing: $processingLabel, barcodeProduct: barcodeProduct,
+                                 onBarcode: showBarcode) { scanned, suggestions in
+                    scannedTitle = suggestions.name
+                    labelYears = suggestions.vintageCandidates
+                    if labelYears.count > 1 || (!labelYears.isEmpty && !labelYears.contains(scanned.vintage)) {
+                        typing = false
+                        chooseVintage = true
+                    } else {
+                        afterLabel(scanned)
                     }
                 }
                 Section {
                     textRow("Wine name", text: $draft.name, id: "name")
                     textRow("Producer", text: $draft.producer, id: "producer")
                     textRow("Vintage", text: $draft.vintage, id: "vintage")
+                    if !draft.recognizedText.isEmpty {
+                        ForEach(labelYears.filter { $0 != draft.vintage }, id: \.self) { year in
+                            Button("Use label vintage \(year)") {
+                                draft.useLabelVintage(year)
+                            }
+                            .accessibilityIdentifier("editor.labelYear.\(year)")
+                        }
+                    }
                     textRow("Wine region", text: $draft.region, id: "region")
                 } header: {
                     Text("Wine")
@@ -80,15 +95,41 @@ struct BottleEditor: View {
                     Button("Look up at Vinmonopolet", systemImage: "magnifyingglass") {
                         openLookup(for: draft)
                     }
-                    .disabled(processingLabel || RetailPage.searchURL(name: draft.name, producer: draft.producer, vintage: draft.vintage) == nil)
+                    .disabled(processingLabel || !canSearch)
                     .accessibilityIdentifier("retail.search")
+                    if let product = barcodeProduct {
+                        LabeledContent(product.source.rawValue, value: product.name.isEmpty ? product.producer : product.name)
+                        Button("Stop using barcode for searches") { barcodeProduct = nil }
+                    } else {
+                        if let code = lastBarcode ?? LabelSuggestions.barcode(in: draft.recognizedText) {
+                            Button("Check barcode \(code)", systemImage: "barcode") { showBarcode(code) }
+                                .disabled(processingLabel)
+                        }
+                        Button("Enter barcode", systemImage: "barcode") { showBarcode("") }
+                            .accessibilityIdentifier("barcode.manual")
+                            .disabled(processingLabel)
+                    }
                 } header: {
                     Text("Norwegian wine lookup")
                 } footer: {
-                    Text("Search Vinmonopolet using the wine details, never your photo or personal notes. Confirm the bottle and size to fill empty fields.")
+                    Text("Search by wine name and vintage first. If needed, Wine Cellar tries without the year or adds the producer. You can edit the search at the top of Vinmonopolet.")
                 }
                 if let reference = draft.retailReference {
                     Section("Vinmonopolet listing") { RetailReferenceRows(reference: reference) }
+                }
+                Section {
+                    DrinkingGuidance(plan: draft.drinkingPlan(year: DrinkingEstimate.currentYear),
+                                     retailerAdvice: draft.listedAdvice, vintage: draft.vintage)
+                    Button("Find vintage window", systemImage: "calendar.badge.clock") {
+                        typing = false
+                        vintageLookup = WineSearch(draft)
+                    }
+                    .accessibilityIdentifier("window.search")
+                    .disabled(!canSearch || processingLabel || !draft.canCheckWindow)
+                } header: {
+                    Text("When to drink")
+                } footer: {
+                    Text("Sends the wine name and producer to Sommelier’s Window. If needed, checks a regional chart at Caviste. The vintage is matched on this device. Clear saved dates first to use a new window.")
                 }
                 provenance
                 price
@@ -99,10 +140,29 @@ struct BottleEditor: View {
                 } header: {
                     Text("Drinking window")
                 } footer: {
-                    Text("Use years when the source gives them. Advice such as “ready now” does not imply a last drinking year.")
+                    Text("Dates you enter replace the estimate. Leave both years blank to use Wine Cellar’s estimate when available.")
                 }
             }
             .navigationTitle(action.title)
+            .onAppear {
+                if !draft.recognizedText.isEmpty && labelYears.isEmpty {
+                    labelYears = LabelVintage(text: draft.recognizedText).candidates
+                }
+            }
+            .confirmationDialog("Which vintage is on this bottle?", isPresented: $chooseVintage, titleVisibility: .visible) {
+                ForEach(labelYears, id: \.self) { year in
+                    Button("Use \(year) from the label") {
+                        draft.useLabelVintage(year)
+                        afterLabel(draft)
+                    }
+                }
+                if !draft.vintage.isEmpty && !labelYears.contains(draft.vintage) {
+                    Button("Keep \(draft.vintage)") { afterLabel(draft) }
+                }
+                Button("Check manually", role: .cancel) {}
+            } message: {
+                Text("Check the harvest year before searching. A store may sell a different vintage.")
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -119,9 +179,34 @@ struct BottleEditor: View {
                     Button("Done") { typing = false }
                 }
             }
-            .sheet(item: $lookup) { request in
-                RetailLookupView(searchURL: request.url, name: request.name, vintage: request.vintage) { product in
-                    draft.applyRetailSuggestion(product)
+            .sheet(item: $lookup, onDismiss: {
+                if windowAfterRetail {
+                    windowAfterRetail = false
+                    vintageLookup = WineSearch(draft)
+                }
+            }) { search in
+                RetailLookupView(search: search, onFindWindow: draft.canCheckWindow && canSearch ? {
+                    windowAfterRetail = true
+                } : nil) { product, mode in
+                    draft.applyRetailSuggestion(product, mode: mode)
+                }
+            }
+            .sheet(item: $vintageLookup) { search in
+                VintageReview(search: search, guide: RegionalGuide.match(draft),
+                              fallback: draft.drinkingPlan(year: DrinkingEstimate.currentYear),
+                              retailerAdvice: draft.listedAdvice) { draft.applyWindow($0) }
+            }
+            .sheet(item: $barcode, onDismiss: {
+                if searchAfterBarcode {
+                    searchAfterBarcode = false
+                    openLookup(for: draft)
+                }
+            }) { scan in
+                BarcodeReview(scan: scan, labelName: draft.name, labelProducer: draft.producer,
+                              lastBarcode: $lastBarcode) { product, shouldSearch in
+                    barcodeProduct = product
+                    if let product { draft.fillFromBarcode(product) }
+                    searchAfterBarcode = shouldSearch
                 }
             }
             .confirmationDialog("Look up this wine at Vinmonopolet?", isPresented: $askToSearch, titleVisibility: .visible) {
@@ -132,7 +217,7 @@ struct BottleEditor: View {
                 }
                 Button("Skip automatic lookups", role: .cancel) {}
             } message: {
-                Text("The search uses the wine name and producer. Vinmonopolet never receives your photo or cellar notes. Saved bottles can sync privately through iCloud.")
+                Text("Vinmonopolet receives search terms from the wine name, vintage and producer, never your photo or cellar notes. Saved bottles can sync privately through iCloud.")
             }
             .alert("Couldn’t save bottle", isPresented: Binding(
                 get: { saveError != nil },
@@ -201,10 +286,31 @@ struct BottleEditor: View {
         }
     }
 
-    private func openLookup(for bottle: BottleDraft) {
-        guard let url = RetailPage.searchURL(name: bottle.name, producer: bottle.producer, vintage: bottle.vintage) else { return }
+    private func afterLabel(_ scanned: BottleDraft) {
+        if (scanned.name.isEmpty || scanned.producer.isEmpty),
+           let code = LabelSuggestions.barcode(in: scanned.recognizedText), code != barcodeProduct?.code {
+            showBarcode(code)
+            return
+        }
+        guard WineSearch(scanned) != nil else { return }
+        switch scanLookup {
+        case .automatic: openLookup(for: scanned)
+        case .ask:
+            scanLookup = .manual
+            askToSearch = true
+        case .manual: break
+        }
+    }
+
+    private func showBarcode(_ code: String) {
         typing = false
-        lookup = Lookup(url: url, name: bottle.name.isEmpty ? bottle.producer : bottle.name, vintage: bottle.vintage)
+        if !code.isEmpty { lastBarcode = code }
+        barcode = BarcodeReview.Scan(id: code)
+    }
+
+    private func openLookup(for bottle: BottleDraft) {
+        typing = false
+        lookup = WineSearch(bottle, barcode: barcodeProduct, labelTitle: bottle.labelImage == nil ? nil : scannedTitle)
     }
 
     private func save() {

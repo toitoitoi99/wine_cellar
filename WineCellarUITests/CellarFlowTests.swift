@@ -1,6 +1,39 @@
 import XCTest
 
 final class CellarFlowTests: XCTestCase {
+    #if !targetEnvironment(simulator)
+    func testLabelCameraCanReopenAfterCancelling() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["CELLAR_TEST_STORE"] = UUID().uuidString
+        app.launchArguments += ["-AppleLanguages", "(en)"]
+        app.launch()
+        app.buttons["cellar.add"].tap()
+        let takePhoto = app.buttons["Take label photo"]
+        let shutter = app.buttons.matching(NSPredicate(
+            format: "identifier == 'PhotoCapture' OR label == 'Take Picture' OR label == 'Take Photo'"
+        )).firstMatch
+        let cancelCamera = app.buttons.matching(NSPredicate(
+            format: "label IN {'Dismiss', 'Cancel'} AND identifier != 'editor.cancel'"
+        )).firstMatch
+        continueAfterFailure = false
+        for _ in 0..<2 {
+            XCTAssertTrue(takePhoto.wait(for: \.isHittable, toEqual: true, timeout: 5))
+            takePhoto.tap()
+            XCTAssertTrue(shutter.wait(for: \.isHittable, toEqual: true, timeout: 8))
+            XCTAssertTrue(cancelCamera.wait(for: \.isHittable, toEqual: true, timeout: 5))
+            cancelCamera.tap()
+            XCTAssertTrue(shutter.waitForNonExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["editor.save"].isEnabled)
+        }
+        app.buttons["label.barcode"].tap()
+        let scanner = app.navigationBars["Scan barcode"]
+        XCTAssertTrue(scanner.waitForExistence(timeout: 8))
+        scanner.buttons["Cancel"].tap()
+        XCTAssertTrue(scanner.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(takePhoto.wait(for: \.isHittable, toEqual: true, timeout: 5))
+    }
+    #endif
+
     func testGiftRecordsGiverAndReceivedDate() {
         let app = XCUIApplication()
         app.launchEnvironment["CELLAR_TEST_STORE"] = UUID().uuidString

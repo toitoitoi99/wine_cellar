@@ -26,6 +26,67 @@ final class CellarSelectionTests: XCTestCase {
         XCTAssertEqual(DrinkingStatus(wine, year: 2032), .past)
     }
 
+    func testRetailReadinessAndEstimatedWindowStayVisibleTogether() throws {
+        var draft = BottleDraft()
+        draft.name = "BAROLO"
+        draft.producer = "PALLADINO"
+        draft.vintage = "2021"
+        let advice = "Drikkeklar nå, men kan også lagres"
+        let product = RetailProduct(id: "4934101", name: "Palladino Barolo 2021", vintage: "2021", volume: "75 cl",
+                                    priceNOK: "429.00", advice: advice, drinkFrom: nil, drinkThrough: nil)
+        draft.applyRetailSuggestion(product)
+        let preview = draft.drinkingPlan(year: 2026)
+        XCTAssertEqual(preview.status, .ready)
+        XCTAssertEqual(preview.window, "2026–2036")
+        XCTAssertNotNil(preview.estimate)
+        let bottle = Bottle(draft)
+        XCTAssertEqual(bottle.listedAdvice, advice)
+        XCTAssertEqual(bottle.drinkingPlan(year: 2037).status, .past)
+        XCTAssertNil(bottle.drinkingWindow)
+        let group = try XCTUnwrap(CellarSelection().results(in: [bottle, Bottle(draft)], year: 2026).ready.first)
+        XCTAssertEqual(group.displaySummary, "Ready now · Est. 2026–2036")
+        XCTAssertEqual(group.readyCount, 2)
+        draft.drinkFrom = "2028"
+        draft.drinkThrough = "2032"
+        let manual = draft.drinkingPlan(year: 2026)
+        XCTAssertEqual(manual.status, .later)
+        XCTAssertEqual(manual.window, "2028–2032")
+        XCTAssertNil(manual.estimate)
+        let mixed = try XCTUnwrap(CellarSelection().results(in: [bottle, Bottle(draft)], year: 2026).ready.first)
+        XCTAssertTrue(mixed.hasDifferentWindows)
+        XCTAssertEqual(mixed.readyCount, 1)
+    }
+
+    func testYearsAcrossBoundariesAndMissingInformation() {
+        var draft = BottleDraft()
+        draft.name = "Barolo"
+        draft.drinkingNote = "Keep for our anniversary"
+        XCTAssertNil(draft.drinkingPlan(year: 2026).window)
+        XCTAssertEqual(draft.drinkingPlan(year: 2026).status, .unknown)
+        draft.vintage = "2021"
+        for (year, expected) in [(2025, DrinkingStatus.later), (2026, .ready), (2036, .ready), (2037, .past)] {
+            let plan = draft.drinkingPlan(year: year)
+            XCTAssertEqual(plan.window, "2026–2036")
+            XCTAssertEqual(plan.status, expected)
+            XCTAssertEqual(Bottle(draft).drinkingPlan(year: year).summary, plan.summary)
+        }
+        draft.drinkThrough = "2030"
+        XCTAssertEqual(draft.drinkingPlan(year: 2026).window, "By 2030")
+        XCTAssertEqual(draft.drinkingPlan(year: 2026).status, .unknown)
+        draft.drinkFrom = "2030"
+        XCTAssertEqual(draft.drinkingPlan(year: 2030).window, "2030")
+        XCTAssertEqual(draft.drinkingPlan(year: 2030).status, .ready)
+        draft.drinkThrough = "2028"
+        XCTAssertNil(draft.drinkingPlan(year: 2026).window)
+        draft.drinkThrough = ""
+        XCTAssertEqual(draft.drinkingPlan(year: 2026).window, "From 2030")
+        draft.drinkFrom = ""
+        draft.name = "Unidentified cuvée"
+        draft.drinkingNote = "Drink now"
+        XCTAssertNil(draft.drinkingPlan(year: 2026).window)
+        XCTAssertEqual(draft.drinkingPlan(year: 2026).status, .ready)
+    }
+
     func testCombinedSearchAndFiltersKeepEachPhysicalBottleOnceInOrder() {
         var draft = BottleDraft()
         draft.name = "Cuvée du Clos"

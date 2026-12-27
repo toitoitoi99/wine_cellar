@@ -9,6 +9,7 @@ struct LabelScan: Sendable {
     let text: String
     let suggestions: LabelSuggestions
     let recognitionFailed: Bool
+    let usedIntelligence: Bool
 }
 
 /// Serializes memory-intensive work, away from the UI actor, including camera image rendering.
@@ -36,7 +37,7 @@ actor LabelImageProcessor {
         Self.decode(data, maxDimension: maxDimension).map { UIImage(cgImage: $0) }
     }
 
-    func process(_ input: Input) throws -> LabelScan {
+    func process(_ input: Input) async throws -> LabelScan {
         try Task.checkCancellation()
         let image: CGImage?
         switch input {
@@ -75,23 +76,45 @@ actor LabelImageProcessor {
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
         request.automaticallyDetectsLanguage = true
+        let barcodes = VNDetectBarcodesRequest()
+        barcodes.symbologies = WineBarcode.symbologies
+        let handler = VNImageRequestHandler(cgImage: image, orientation: .up)
+        // Keep OCR usable even when Vision can't run barcode detection, and vice versa.
+        try? handler.perform([barcodes])
+        var codes = Set((barcodes.results ?? []).compactMap(WineBarcode.read))
+        try Task.checkCancellation()
         let lines: [LabelSuggestions.Line]
         var failed = false
         do {
-            try VNImageRequestHandler(cgImage: image, orientation: .up).perform([request])
+            try handler.perform([request])
+            var digits: [(String, CGRect)] = []
             lines = (request.results ?? []).compactMap { observation in
                 guard let candidate = observation.topCandidates(1).first else { return nil }
-                return .init(text: candidate.string, height: observation.boundingBox.height,
-                             confidence: candidate.confidence)
+                let text = candidate.string
+                if codes.isEmpty, candidate.confidence >= 0.8, [1, 6].contains(text.utf8.count),
+                   text.utf8.allSatisfy({ (48...57).contains($0) }) {
+                    digits.append((text, observation.boundingBox))
+                }
+                return .init(text: text, height: observation.boundingBox.height, confidence: candidate.confidence)
             }
+            if !digits.isEmpty { codes = WineBarcode.printedCodes(digits) }
         } catch {
             // A valid photo is useful even when Vision cannot read it.
             failed = true
             lines = []
         }
         try Task.checkCancellation()
-        return LabelScan(jpeg: encoded as Data, text: lines.map(\.text).joined(separator: "\n"),
-                         suggestions: LabelSuggestions(lines: lines), recognitionFailed: failed)
+        var text = lines.map(\.text).joined(separator: "\n")
+        // Preserve conflicting codes so barcode(in:) can decline an ambiguous photo.
+        for code in codes.sorted() where !lines.contains(where: { $0.text == code }) {
+            if !text.isEmpty { text.append("\n") }
+            text += "Barcode: \(code)"
+        }
+        let intelligence = await LabelIntelligence.read(image: image, lines: lines)
+        try Task.checkCancellation()
+        return LabelScan(jpeg: encoded as Data, text: text,
+                         suggestions: LabelSuggestions(lines: lines, intelligence: intelligence),
+                         recognitionFailed: failed && codes.isEmpty, usedIntelligence: intelligence != nil)
     }
 
     private static func decode(_ data: Data, maxDimension: Int) -> CGImage? {

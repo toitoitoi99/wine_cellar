@@ -41,6 +41,8 @@ final class RetailPageTests: XCTestCase {
         Hvitvin
         Varenummer
         10878701
+        Land, distrikt
+        Hellas, Vallee d'Atalanti
         Produsent
         Hatzimichalis
         Årgang
@@ -58,6 +60,8 @@ final class RetailPageTests: XCTestCase {
         XCTAssertEqual(wine.priceNOK, "319.90")
         XCTAssertEqual(wine.volume, "75 cl")
         XCTAssertEqual(wine.vintage, "2024")
+        XCTAssertEqual(wine.region, "Hellas, Vallee d'Atalanti")
+        XCTAssertEqual(wine.producer, "Hatzimichalis")
         XCTAssertEqual(wine.advice, storage)
         XCTAssertNil(wine.drinkFrom)
         XCTAssertNil(wine.drinkThrough)
@@ -129,19 +133,28 @@ final class RetailPageTests: XCTestCase {
         // The only remaining price/advice appear AFTER the product details.
         let body = fixture.replacingOccurrences(of: "Kr 319,90", with: "")
             .replacingOccurrences(of: storage, with: "").replacingOccurrences(of: "Produsent", with: "Drikkeklar nå\nKr 12,00\n75 cl\nProdusent")
-        XCTAssertNil(RetailPage.product(url: url, title: wineName, text: body))
+        let identity = RetailPage.product(url: url, title: wineName, text: body)
+        XCTAssertNil(identity?.priceNOK)
+        XCTAssertNil(identity?.advice)
+        XCTAssertEqual(identity?.producer, "Hatzimichalis")
     }
 
-    func testSearchAvoidsVintageAndDuplicateProducerAndEscapesQuery() throws {
+    func testSearchIncludesOneVintageAndPreservesNamePunctuation() throws {
         func query(_ name: String, _ producer: String) throws -> String? {
-            let url = try XCTUnwrap(RetailPage.searchURL(name: name, producer: producer, vintage: "2024"))
+            var draft = BottleDraft()
+            draft.name = name
+            draft.producer = producer
+            draft.vintage = "2024"
+            let url = try XCTUnwrap(WineSearch(draft)?.url)
             XCTAssertEqual(url.host, "www.vinmonopolet.no")
             XCTAssertEqual(url.path, "/search")
             return URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "q" }?.value
         }
-        XCTAssertEqual(try query(wineName, "HATZIMICHALIS"), "Dom. Hatzimichalis Assyrtiko Sauvignon Blanc")
-        XCTAssertEqual(try query("  Cuvée + 1 & 2  ", "Émile"), "Cuvée + 1 & 2 Émile")
-        XCTAssertEqual(try query("", "Hatzimichalis"), "Hatzimichalis")
-        XCTAssertNil(RetailPage.searchURL(name: "2024", producer: " ", vintage: "2024"))
+        XCTAssertEqual(try query(wineName, "HATZIMICHALIS"), "HATZIMICHALIS 2024")
+        XCTAssertEqual(try query("  Cuvée + 1 & 2  ", "Émile"), "Cuvée + 1 & 2 2024")
+        XCTAssertEqual(try query("", "Hatzimichalis"), "Hatzimichalis 2024")
+        var draft = BottleDraft()
+        draft.name = "2024"
+        XCTAssertNil(WineSearch(draft))
     }
 }
