@@ -3,9 +3,17 @@ import SwiftUI
 
 @main
 struct WineCellarApp: App {
+    #if !CELLAR_DEV
     static let cloudID = "iCloud.com.toitoitoi99.winecellar"
+    #endif
 
     private let store = Result {
+        #if CELLAR_DEV
+        if PreviewCellar.enabled {
+            return try PreviewCellar.make()
+        }
+        let configuration = ModelConfiguration("Development", cloudKitDatabase: .none)
+        #else
         #if DEBUG
         if let id = ProcessInfo.processInfo.environment["CELLAR_TEST_STORE"].flatMap(UUID.init(uuidString:)) {
             let url = FileManager.default.temporaryDirectory.appending(path: "\(id.uuidString).store")
@@ -14,6 +22,7 @@ struct WineCellarApp: App {
         #endif
         // Keep the unnamed default.store so existing cellars sync in place.
         let configuration = ModelConfiguration(cloudKitDatabase: .private(WineCellarApp.cloudID))
+        #endif
         return try ModelContainer(for: Bottle.self, configurations: configuration)
     }
 

@@ -12,6 +12,8 @@
 - Run only the relevant tests, for example `python3 tools/cellar.py test WineCellarTests/BottlePersistenceTests WineCellarUITests/CellarBrowseTests`. Pass one or more XCTest selectors. For UI changes also run `python3 tools/cellar.py run` and inspect the app in Simulator. The wrapper uses the shared WineCellar scheme, a dedicated simulator UDID and this worktree's ignored `DerivedData/`. Use the printed UDID, never a generic `booted` destination or a global simulator shutdown.
 - Keep the task simulator signed out. Debug previews use a local temporary store scoped to the simulator. Use synthetic data only. UI tests that write data must set `app.launchEnvironment["CELLAR_TEST_STORE"] = UUID().uuidString` before launch. In-memory SwiftData tests must specify `cloudKitDatabase: .none`. Account checks may exercise the real configuration without writing records. Never install on a personal phone without explicit authorization.
 
+- `python3 tools/cellar.py preview` launches Wine Cellar Dev with a fresh in-memory sample cellar, including label photos, grouped bottles and drinking history. Changes disappear on relaunch. `python3 tools/cellar.py dev` opens its separate persistent local cellar instead. The shared `WineCellarDev` scheme has a teal icon, `.dev` bundle ID and no CloudKit or push access. Never use this scheme for distribution.
+
 ## Integrate and retire
 
 - Commit only your task. Push with `git push -u origin HEAD` from its branch. Open a PR against `main`, linking `Closes #12`, scope, actual checks and data impact. Never push to `main` or bypass the rules. Review and resolve discussion before merging.

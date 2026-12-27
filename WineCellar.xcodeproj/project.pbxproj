@@ -30,6 +30,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		DDD400000000000000000001 /* WineCellarDev.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WineCellarDev.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		649B1E528EC8AD7196617367 /* WineCellar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WineCellar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6D211D2667435AA508E2C29B /* WineCellarTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WineCellarTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AE3E8A92F3E052C98FDC31FF /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
@@ -103,6 +104,7 @@
 			isa = PBXGroup;
 			children = (
 				649B1E528EC8AD7196617367 /* WineCellar.app */,
+				DDD400000000000000000001 /* WineCellarDev.app */,
 				6D211D2667435AA508E2C29B /* WineCellarTests.xctest */,
 				D8E4A47AF7BFDB1CB09149B9 /* WineCellarUITests.xctest */,
 			);
@@ -128,6 +130,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		DDD400000000000000000002 /* WineCellarDev */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DDD400000000000000000003 /* Build configuration list for WineCellarDev */;
+			buildPhases = (
+				DDD400000000000000000004 /* Sources */,
+				DDD400000000000000000005 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (
+				2ABAC61B05D4A0EB54ADFA20 /* WineCellar */,
+			);
+			name = WineCellarDev;
+			productName = WineCellarDev;
+			productReference = DDD400000000000000000001 /* WineCellarDev.app */;
+			productType = "com.apple.product-type.application";
+		};
 		1A721E19C57B613895B752C0 /* WineCellarUITests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 45F6B94CFDBBA3DC220C449B /* Build configuration list for PBXNativeTarget "WineCellarUITests" */;
@@ -230,6 +249,7 @@
 			projectRoot = "";
 			targets = (
 				4D85AB439FB2E8EE9F07B0B3 /* WineCellar */,
+				DDD400000000000000000002 /* WineCellarDev */,
 				C6921418D37F254AA62BF17F /* WineCellarTests */,
 				1A721E19C57B613895B752C0 /* WineCellarUITests */,
 			);
@@ -237,6 +257,12 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		DDD400000000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		39EFD62E08C0C134BD6356B5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -261,6 +287,12 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		DDD400000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		01ACC758AAC5FD239EE2E502 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -300,6 +332,30 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		DDD400000000000000000006 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = DevIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				EXCLUDED_SOURCE_FILE_NAMES = CloudAccountView.swift;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Wine Cellar Dev";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Photograph a test label for this local development cellar.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.toitoitoi99.winecellar.dev;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) CELLAR_DEV";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
 		244245B1A4919A7F98A0471C /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -553,6 +609,14 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		DDD400000000000000000003 /* Build configuration list for WineCellarDev */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DDD400000000000000000006 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		06ACE2E82320D8F1A3512FED /* Build configuration list for PBXProject "WineCellar" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

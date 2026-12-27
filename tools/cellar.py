@@ -72,16 +72,23 @@ def session(args, root):
         derived = root / "DerivedData"
         print(f"Simulator: {udid}\nBuild directory: {derived}", flush=True)
         run("xcrun", "simctl", "bootstatus", udid, "-b")
-        build = ["xcodebuild", "-project", "WineCellar.xcodeproj", "-scheme", "WineCellar",
+        dev = args.command in ("dev", "preview")
+        scheme = "WineCellarDev" if dev else "WineCellar"
+        build = ["xcodebuild", "-project", "WineCellar.xcodeproj", "-scheme", scheme,
                  "-configuration", "Debug", "-destination", f"id={udid}", "-derivedDataPath", derived]
         if args.command == "test":
             run(*build, "-parallel-testing-enabled", "NO", *(f"-only-testing:{test}" for test in args.tests), "test")
         else:
             run(*build, "build")
-            app = derived / "Build/Products/Debug-iphonesimulator/WineCellar.app"
+            app = derived / f"Build/Products/Debug-iphonesimulator/{scheme}.app"
+            bundle = "com.toitoitoi99.winecellar.dev" if dev else "com.toitoitoi99.winecellar"
             run("xcrun", "simctl", "install", udid, app)
-            run("xcrun", "simctl", "launch", "--terminate-running-process", udid, "com.toitoitoi99.winecellar",
-                env={**os.environ, "SIMCTL_CHILD_CELLAR_TEST_STORE": udid})
+            env = os.environ.copy()
+            if dev:
+                env["SIMCTL_CHILD_CELLAR_PREVIEW"] = "1" if args.command == "preview" else "0"
+            else:
+                env["SIMCTL_CHILD_CELLAR_TEST_STORE"] = udid
+            run("xcrun", "simctl", "launch", "--terminate-running-process", udid, bundle, env=env)
 
 
 def main():
@@ -90,6 +97,8 @@ def main():
     commands.add_parser("start", help="create a task worktree from origin/main").add_argument("issue", type=int)
     commands.add_parser("test", help="run specific XCTest selectors").add_argument("tests", nargs="+")
     commands.add_parser("run", help="launch a local-only Debug preview")
+    commands.add_parser("dev", help="launch Wine Cellar Dev with its own persistent local cellar")
+    commands.add_parser("preview", help="launch Wine Cellar Dev with fresh in-memory samples")
     commands.add_parser("dispose", help="delete this task's disposable simulator and test data")
     args = parser.parse_args()
     root = Path(output("git", "rev-parse", "--show-toplevel"))
