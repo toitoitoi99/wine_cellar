@@ -6,13 +6,17 @@ Wine Cellar stores your bottle details, label images, recognized text and tastin
 
 Photos and camera
 
-Taking a photo or choosing an image is optional. Your device reads the label. You can enter details by hand and change camera access in Settings.
+Taking a photo or choosing an image is optional. Wine Cellar reads labels and barcodes on your device. When available, Apple Intelligence interprets the label text and, on iOS 27 or later, the image itself using the on-device model. You can enter details by hand and change camera access in Settings.
 
 Optional wine searches
 
-When you request a lookup or enable automatic lookup, the app sends search terms from the wine name and producer to Vinmonopolet. Like other websites, it receives your IP address and may use cookies. Its own privacy policy applies. The in-app browser uses a temporary session. Wine Cellar does not send your photos or cellar notes to the retailer.
+When you request a lookup or enable automatic lookup, the app sends search terms from the wine name, vintage and producer to Vinmonopolet. It tries the wine name and vintage first when available, and may search again without the year or with the producer. If you edit the search, the app sends the text you submit instead. Like other websites, it receives your IP address and may use cookies. Its own privacy policy applies. The in-app browser uses a temporary session. Wine Cellar does not send your photos or cellar notes to the retailer.
 
 Turn off “Look up after scanning” in the bottle editor to stop automatic searches. This preference is saved on this device.
+
+Choosing “Look up barcode” sends the barcode to Open Food Facts and, if the result is missing, incomplete or unavailable, UPCitemdb. You can review the result before using it. If you choose to search Vinmonopolet, Wine Cellar can try names and producers from both your label and the accepted barcode result. Data from Open Food Facts is available under the Open Database License: https://world.openfoodfacts.org/terms-of-use.
+
+Choosing “Find vintage window” sends the wine name and producer to Sommelier’s Window to search existing predictions. The app matches the vintage locally and requests the matching wine by its public identifier. If no exact forecast is available, Wine Cellar may request a public regional chart from Caviste (cavisteapp.com). Only the chart name, such as Alsace Pinot Gris, is sent to Caviste. Your device selects the vintage and calculates any local estimates. None of these search services receive your label photo, tasting notes or cellar. Each receives your IP address and its own privacy policy applies.
 
 Keeping and deleting records
 

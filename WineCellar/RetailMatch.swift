@@ -22,10 +22,14 @@ enum RetailMatch: Equatable {
 
     var mayConfirm: Bool { self == .needsReview || self == .matchingVintage }
 
-    private static func words(_ value: String) -> [String] {
+    static func words(_ value: String) -> [String] {
         value.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
                       locale: Locale(identifier: "en_US_POSIX"))
             .split { !$0.isLetter && !$0.isNumber }.map(String.init)
+    }
+
+    static func titleYear(_ title: String) -> String? {
+        title.firstMatch(of: #/(?:^|\s)\(?((?:18|19|20)\d{2})\)?\s*$/#).map { String($0.1) }
     }
 
     private static func nameWords(_ name: String, removingYear year: String) -> [String] {
@@ -35,8 +39,10 @@ enum RetailMatch: Equatable {
     }
 
     static func review(name: String, vintage: String, listingName: String, listingVintage: String?) -> Self {
+        if WineStyle(name).conflicts(with: listingName) { return .differentName }
         let bottleYear = vintage.trimmingCharacters(in: .whitespacesAndNewlines)
         let year = listingVintage?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if let printed = titleYear(listingName), printed != year { return .unverifiedVintage }
         if !bottleYear.isEmpty {
             guard !year.isEmpty else { return .unverifiedVintage }
             guard year == bottleYear else { return .differentVintage }

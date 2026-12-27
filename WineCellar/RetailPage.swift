@@ -9,32 +9,17 @@ struct RetailProduct: Sendable {
     let advice: String?
     let drinkFrom: String?
     let drinkThrough: String?
+    var region: String?
+    var producer: String?
+
+    var nameWithoutVintage: String {
+        name.replacingOccurrences(of: #"\s+\(?(?:18|19|20)\d{2}\)?$"#, with: "", options: .regularExpression)
+    }
 
     var url: URL { URL(string: "https://www.vinmonopolet.no/p/\(id)")! }
 }
 
 enum RetailPage {
-    static func searchURL(name: String, producer: String, vintage: String) -> URL? {
-        // The store may sell another vintage under the same item number.
-        let year = vintage.trimmingCharacters(in: .whitespacesAndNewlines)
-        let words = name.split(whereSeparator: \.isWhitespace).filter {
-            !(year.count == 4 && year.allSatisfy(\.isNumber) && $0 == year)
-        }
-        let wine = words.joined(separator: " ")
-        let maker = producer.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        func tokens(_ s: String) -> [Substring] {
-            s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "nb_NO"))
-                .split { !$0.isLetter && !$0.isNumber }
-        }
-        let includesMaker = Set(tokens(maker)).isSubset(of: Set(tokens(wine)))
-        let query = [wine, includesMaker ? "" : maker].filter { !$0.isEmpty }.joined(separator: " ")
-        guard query.contains(where: { $0.isLetter || $0.isNumber }) else { return nil }
-        var url = URLComponents(string: "https://www.vinmonopolet.no/search")!
-        url.queryItems = [URLQueryItem(name: "q", value: query)]
-        url.percentEncodedQuery = url.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
-        return url.url
-    }
-
     static func productID(_ url: URL) -> String? {
         guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
               parts.scheme?.lowercased() == "https", parts.percentEncodedHost?.lowercased() == "www.vinmonopolet.no",
@@ -56,6 +41,8 @@ enum RetailPage {
     }
     private static let item = pattern(#"^Varenummer *:?\s*([0-9]+)$"#)
     private static let yearField = pattern(#"^Årgang *:?\s*((?:18|19|20)[0-9]{2})$"#)
+    private static let origin = pattern(#"^Land, distrikt *:?\n([^\n]+, [^\n]+)$"#)
+    private static let producerField = pattern(#"^Produsent *:?\n(?!Årgang$|Inneholder$|Metode$|Emballasjetype$|Utvalg$|Grossist$)([^\n]{2,100})$"#)
     private static let amount = #"((?:[0-9]{1,3}(?:[ .][0-9]{3})+|[0-9]+),[0-9]{2})"#
     private static let size = #"([0-9]+(?:[,.][0-9]+)? *(?:cl|ml|l))"#
     private static let unitPrice = #"(?: +[0-9 ,.]+ *kr */ *(?:l|liter))?"#
@@ -99,17 +86,20 @@ enum RetailPage {
         if let storage = summary.firstIndex(where: { $0.caseInsensitiveCompare("Stil, lagring og råstoff") == .orderedSame }) {
             advice = fields(guidance, in: summary.suffix(from: storage + 1).joined(separator: "\n"))?.first
         }
-        guard price != nil || advice != nil else { return nil }
-        var first: String?, last: String?
-        if let advice {
-            if let dates = fields(window, in: advice), dates[1] <= dates[2] {
-                first = dates[1]; last = dates[2]
-            } else {
-                first = fields(from, in: advice)?[1]
-                last = fields(through, in: advice)?[1]
-            }
-        }
+        let producer = fields(producerField, in: facts)?[1]
+        let region = fields(origin, in: facts)?[1]
+        guard price != nil || advice != nil || producer != nil || region != nil else { return nil }
+        let (first, last) = drinkingYears(in: advice)
         return RetailProduct(id: id, name: name, vintage: fields(yearField, in: facts)?[1], volume: volume,
-                             priceNOK: price, advice: advice, drinkFrom: first, drinkThrough: last)
+                             priceNOK: price, advice: advice, drinkFrom: first, drinkThrough: last,
+                             region: region, producer: producer)
+    }
+
+    static func drinkingYears(in advice: String?) -> (String?, String?) {
+        guard let advice else { return (nil, nil) }
+        if let dates = fields(window, in: advice), dates[1] <= dates[2] {
+            return (dates[1], dates[2])
+        }
+        return (fields(from, in: advice)?[1], fields(through, in: advice)?[1])
     }
 }
