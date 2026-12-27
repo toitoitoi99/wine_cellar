@@ -15,5 +15,6 @@
 ## Integrate and retire
 
 - Commit only your task. Push with `git push -u origin HEAD` from its branch. Open a PR against `main`, linking `Closes #12`, scope, actual checks and data impact. Never push to `main` or bypass the rules. Review and resolve discussion before merging.
+- Xcode Cloud runs Wine Cellar CI on PRs targeting `main` and pushes to `main`. Wait for the latest commit's build and tests to pass. For storage changes, also run `python3 tools/cellar.py test WineCellarTests/StoreUpgradeTests` locally. Keep historical fixture schemas frozen; add coverage for new migration paths rather than updating the old model to match the app.
 - Integrate one PR at a time. Fetch `origin` and bring the latest `origin/main` into the task before merging; resolve overlaps with their owners, rerun affected checks and push any updates. Squash merge only when authorized. No automatic release.
 - Once merged, run `python3 tools/cellar.py dispose` **inside the task** to delete only its dedicated simulator and disposable records. Check for remaining work, leave the directory, then `git worktree remove <task-path>` from main. Never force removal. Fast-forward the clean checkout with `git pull --ff-only origin main`.
