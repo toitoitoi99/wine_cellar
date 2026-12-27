@@ -42,6 +42,9 @@
             buildForAnalyzing = "NO">
             <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "1A721E19C57B613895B752C0" BuildableName = "WineCellarUITests.xctest" BlueprintName = "WineCellarUITests" ReferencedContainer = "container:WineCellar.xcodeproj"/>
          </BuildActionEntry>
+         <BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="NO">
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="DDD400000000000000000002" BuildableName="WineCellarDev.app" BlueprintName="WineCellarDev" ReferencedContainer="container:WineCellar.xcodeproj"/>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
