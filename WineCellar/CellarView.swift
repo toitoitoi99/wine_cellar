@@ -7,7 +7,9 @@ struct CellarView: View {
     private var bottles: [Bottle]
     private enum Destination: Hashable { case history }
     @State private var adding = false
+    #if !CELLAR_DEV
     @State private var showingCloudAccount = false
+    #endif
     @Environment(\.scenePhase) private var phase
     @State private var selection = CellarSelection()
     @State private var year = Self.currentYear
@@ -31,7 +33,11 @@ struct CellarView: View {
                     cellarList
                 }
             }
+            #if CELLAR_DEV
+            .navigationTitle(PreviewCellar.enabled ? "Sample Cellar" : "Local Cellar")
+            #else
             .navigationTitle("Wine Cellar")
+            #endif
             .navigationDestination(for: Bottle.self) { bottle in BottleDetail(bottle: bottle) }
             .navigationDestination(for: Destination.self) { _ in DrinkingHistory() }
             .onChange(of: phase) { _, phase in
@@ -42,8 +48,16 @@ struct CellarView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
+                    #if CELLAR_DEV
+                    Text("DEV")
+                        .font(.caption.bold())
+                        .foregroundStyle(.primary)
+                        .accessibilityLabel("Development build")
+                        .accessibilityIdentifier("cellar.dev")
+                    #else
                     Button("iCloud sync", systemImage: "icloud") { showingCloudAccount = true }
                         .accessibilityIdentifier("cellar.icloud")
+                    #endif
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink(value: Destination.history) {
@@ -56,7 +70,9 @@ struct CellarView: View {
                         .accessibilityIdentifier("cellar.add")
                 }
             }
+            #if !CELLAR_DEV
             .sheet(isPresented: $showingCloudAccount) { CloudAccountView() }
+            #endif
             .sheet(item: $restocking) { bottle in
                 BottleEditor(action: .restock(bottle))
             }
@@ -230,7 +246,11 @@ private struct BottleDetail: View {
             Button("Cancel", role: .cancel) {}
             Button("Delete permanently", role: .destructive) { perform { context.delete(bottle) } }
         } message: {
+            #if CELLAR_DEV
+            Text("“\(bottle.name)” and its label photo and tasting details will be removed from this development cellar. This cannot be undone.")
+            #else
             Text("“\(bottle.name)” and its label photo and tasting details will be removed from this device and synced devices. This cannot be undone.")
+            #endif
         }
         .alert("Couldn’t update bottle", isPresented: Binding(get: { actionError != nil }, set: { if !$0 { actionError = nil } })) {
             Button("OK", role: .cancel) {}
