@@ -108,12 +108,7 @@ final class Bottle {
     }
 
     var drinkingWindow: String? {
-        switch (drinkFrom.isEmpty, drinkThrough.isEmpty) {
-        case (false, false): drinkFrom == drinkThrough ? drinkFrom : "\(drinkFrom)–\(drinkThrough)"
-        case (false, true): "From \(drinkFrom)"
-        case (true, false): "By \(drinkThrough)"
-        case (true, true): nil
-        }
+        DrinkingPlan.years(from: drinkFrom, through: drinkThrough)
     }
 
     var priceRange: String? {

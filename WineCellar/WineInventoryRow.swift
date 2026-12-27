@@ -8,7 +8,9 @@ struct WineInventoryRow: View {
     var body: some View {
         let representative = group.bottles[0]
         if group.bottles.count == 1 {
-            NavigationLink(value: representative) { CellarRow(bottle: representative) }
+            NavigationLink(value: representative) {
+                CellarRow(bottle: representative, drinkingSummary: group.displaySummary)
+            }
         } else {
             DisclosureGroup {
                 Button("Add more bottles", systemImage: "plus.circle") { restock(representative) }
@@ -22,8 +24,8 @@ struct WineInventoryRow: View {
                             let date = bottle.acquiredOn.formatted(date: .abbreviated, time: .omitted)
                             Text([date, bottle.priceRange].compactMap { $0 }.joined(separator: " · "))
                                 .font(.caption).foregroundStyle(.secondary)
-                            if group.readyCount > 0 && group.readyCount < group.bottles.count {
-                                Text(DrinkingStatus(bottle, year: year).rawValue)
+                            if group.hasDifferentWindows {
+                                Text(bottle.drinkingPlan(year: year).summary ?? DrinkingStatus.unknown.rawValue)
                                     .font(.caption).foregroundStyle(Color.cellarAccent)
                             }
                         }
@@ -33,7 +35,7 @@ struct WineInventoryRow: View {
                 }
             } label: {
                 HStack {
-                    CellarRow(bottle: representative, readyCount: group.readyCount)
+                    CellarRow(bottle: representative, drinkingSummary: group.displaySummary)
                     Spacer(minLength: 4)
                     Text("×\(group.bottles.count)")
                         .font(.subheadline.bold().monospacedDigit())

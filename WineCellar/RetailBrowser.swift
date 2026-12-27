@@ -10,25 +10,25 @@ final class RetailBrowser: NSObject, ObservableObject, WKNavigationDelegate {
     }
 
     enum Stage {
-        case loading, results(Int?), product(Preview), message(String)
+        case loading, results(Int?, [WineCard]), differentStyle, product(Preview), message(String)
     }
 
     @Published private(set) var stage: Stage = .loading
     @Published private(set) var canGoBack = false
     let webView: WKWebView
-    private let searchURL: URL
-    private let name: String
-    private let vintage: String
+    let original: WineSearch
+    @Published private(set) var search: WineSearch
+    private var searchURL: URL { search.url }
+    private var canBroaden = true
     private var urlObservation: NSKeyValueObservation?
     private var readTask: Task<Void, Never>?
     private var revision = 0
     private var mayOpenExactResult = true
     private var started = false
 
-    init(searchURL: URL, name: String, vintage: String) {
-        self.searchURL = searchURL
-        self.name = name
-        self.vintage = vintage
+    init(search: WineSearch) {
+        original = search
+        self.search = search
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         webView = WKWebView(frame: .zero, configuration: config)
@@ -57,7 +57,28 @@ final class RetailBrowser: NSObject, ObservableObject, WKNavigationDelegate {
         webView.stopLoading()
     }
 
+    func pauseSuggestions() {
+        canBroaden = false
+        mayOpenExactResult = false
+    }
+
+    func chooseQuery(_ term: String) {
+        guard let next = WineSearch(query: term, vintage: original.vintage, bottleStyle: original.style) else { return }
+        pauseSuggestions()
+        search = next
+        invalidate(.loading)
+        webView.load(URLRequest(url: searchURL))
+    }
+
+    func open(_ card: WineCard) {
+        canBroaden = false
+        mayOpenExactResult = false
+        invalidate(.loading)
+        webView.load(URLRequest(url: card.url))
+    }
+
     func back() {
+        canBroaden = false
         mayOpenExactResult = false
         invalidate(.loading)
         if webView.canGoBack { webView.goBack() }
@@ -143,27 +164,52 @@ final class RetailBrowser: NSObject, ObservableObject, WKNavigationDelegate {
                 do {
                     if RetailPage.productID(url) != nil {
                         if let product = try await self.readProduct(url), self.isCurrent(url, version) {
-                            self.stage = .product(Preview(id: version, url: url, product: product)); return
+                            self.stage = self.original.style.conflicts(with: product.name)
+                                ? .differentStyle : .product(Preview(id: version, url: url, product: product))
+                            return
                         }
                     } else if RetailStorefront.isSearch(url) {
                         guard let data = try await self.readVisible(Self.searchScript, url: url),
                               self.isCurrent(url, version) else { continue }
                         let count = data["total"] as? Int
-                        self.stage = .results(count)
+                        // The storefront can briefly show a stale count during a search transition.
+                        let rows = data["rows"] as? [[String]] ?? []
+                        // The store has its own search field and back history. Never filter a
+                        // corrected web search against the previous label or barcode.
+                        let query = data["query"] as? String
+                        let ownSearch = query == self.search.query
+                        if !ownSearch, let query, let next = WineSearch(query: query, vintage: self.original.vintage, bottleStyle: self.original.style) {
+                            self.pauseSuggestions()
+                            self.search = next
+                        }
+                        let cards = WineCard.ranked(rows, for: self.search)
+                        if ownSearch, self.canBroaden, count == 0 || !rows.isEmpty,
+                           let next = self.search.broaderSearch(total: count, cards: cards) {
+                            guard delay >= 500 else { continue }
+                            self.search = next
+                            self.invalidate(.loading)
+                            self.webView.load(URLRequest(url: self.searchURL))
+                            return
+                        }
+                        if cards.isEmpty, !rows.isEmpty, rows.contains(where: { $0.count == 4 && self.original.style.conflicts(with: $0[1]) }) {
+                            self.stage = .differentStyle
+                            return
+                        }
+                        self.stage = .results(count, cards)
                         // The store rewrites q with a sort suffix and adds searchType after rendering.
                         // Match the visible wine and vintage rather than the original URL spelling.
-                        if self.mayOpenExactResult, count == 1 {
-                            let links = (data["links"] as? [[String]] ?? []).compactMap { row -> (URL, String)? in
-                                guard row.count == 2, let url = URL(string: row[0]) else { return nil }
+                        if ownSearch, self.mayOpenExactResult, count == 1, cards.count == 1 {
+                            let links = rows.compactMap { row -> (URL, String)? in
+                                guard row.count == 4, let url = URL(string: row[0]) else { return nil }
                                 return (url, row[1])
                             }
-                            if let exact = RetailMatch.automaticURL(name: self.name, vintage: self.vintage, total: count, links: links) {
+                            if let exact = RetailMatch.automaticURL(name: self.search.identity, vintage: self.search.vintage, total: count, links: links) {
                                 self.mayOpenExactResult = false
                                 self.invalidate(.loading)
                                 self.webView.load(URLRequest(url: exact)); return
                             }
                         }
-                        if let count, count > 1 { return }
+                        if let count, count > 0, !rows.isEmpty { return }
                     } else {
                         self.stage = .message("Use the store search to open your bottle’s product page."); return
                     }
@@ -180,15 +226,16 @@ final class RetailBrowser: NSObject, ObservableObject, WKNavigationDelegate {
     }
 
     /// Re-read at acceptance: the store can change a listing in place, even at the same URL.
-    func confirmedProduct(_ preview: Preview) async -> RetailProduct? {
+    func confirmedProduct(_ preview: Preview, mode: RetailImport) async -> RetailProduct? {
         guard isCurrent(preview.url, preview.id) else { return nil }
         let fresh = try? await readProduct(preview.url)
         guard isCurrent(preview.url, preview.id) else { return nil }
         let previous = preview.product
         guard let fresh, fresh.id == previous.id, fresh.name == previous.name, fresh.vintage == previous.vintage,
-              fresh.volume == previous.volume, fresh.priceNOK == previous.priceNOK, fresh.advice == previous.advice,
+              fresh.volume == previous.volume, fresh.region == previous.region, fresh.producer == previous.producer,
+              fresh.priceNOK == previous.priceNOK, fresh.advice == previous.advice,
               fresh.drinkFrom == previous.drinkFrom, fresh.drinkThrough == previous.drinkThrough,
-              RetailMatch.review(name: name, vintage: vintage, listingName: fresh.name, listingVintage: fresh.vintage).mayConfirm
+              !mode.includesOffer || RetailMatch.review(name: search.identity, vintage: search.vintage, listingName: fresh.name, listingVintage: fresh.vintage).mayConfirm
         else { pageChanged(); return nil }
         return fresh
     }
@@ -227,9 +274,14 @@ final class RetailBrowser: NSObject, ObservableObject, WKNavigationDelegate {
     private static let searchScript = scriptStart + #"""
           const count = main.innerText.match(/^\s*Varer\s*\(\s*(\d+)\s*\)\s*$/mi);
           const total = count ? Number(count[1]) : null;
-          const links = total === 1 ? [...main.querySelectorAll('a[href*="/p/"]')]
-            .filter(visible).map(a => [a.href, a.innerText.trim()]) : [];
-          return {href: location.href, total, links};
+          const rows = [...main.querySelectorAll('a[href*="/p/"]')]
+            .filter(a => visible(a) && a.innerText.trim()).map(a => {
+              const card = a.closest('li');
+              const img = card?.querySelector('img');
+              return [a.href, a.innerText.trim(), img?.currentSrc || img?.src || '', card?.innerText || ''];
+            });
+          const query = new URL(location.href).searchParams.get('q')?.split(':')[0];
+          return {href: location.href, total, rows, query};
         })()
         """#
 }

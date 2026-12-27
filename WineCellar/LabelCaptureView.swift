@@ -7,16 +7,26 @@ import UIKit
 struct LabelCaptureView: View {
     @Binding var draft: BottleDraft
     @Binding var isProcessing: Bool
-    let onLabelRead: (BottleDraft) -> Void
+    let onBarcode: (String) -> Void
+    let barcodeProduct: BarcodeProduct?
+    let onLabelRead: (BottleDraft, LabelSuggestions) -> Void
     @Environment(\.openURL) private var openURL
     @State private var selection: PhotosPickerItem?
     @State private var pending: Work?
-    @State private var cameraPresented = false
+    @State private var camera: CameraMode?
+    @State private var capture: Capture?
     @State private var notice: Notice?
     @State private var thumbnail: UIImage?
 
+    private enum CameraMode: Identifiable {
+        case label, barcode
+        var id: Self { self }
+    }
+
+    private enum Capture { case image(UIImage), barcode(String) }
+
     private struct Work: Identifiable {
-        enum Source { case openCamera, camera(UIImage), library(PhotosPickerItem) }
+        enum Source { case openCamera(CameraMode), camera(UIImage), library(PhotosPickerItem) }
         let id = UUID()
         let source: Source
     }
@@ -26,9 +36,12 @@ struct LabelCaptureView: View {
         var offersSettings = false
     }
 
-    init(draft: Binding<BottleDraft>, isProcessing: Binding<Bool>, onLabelRead: @escaping (BottleDraft) -> Void) {
+    init(draft: Binding<BottleDraft>, isProcessing: Binding<Bool>, barcodeProduct: BarcodeProduct?,
+         onBarcode: @escaping (String) -> Void, onLabelRead: @escaping (BottleDraft, LabelSuggestions) -> Void) {
+        self.barcodeProduct = barcodeProduct
         _draft = draft
         _isProcessing = isProcessing
+        self.onBarcode = onBarcode
         self.onLabelRead = onLabelRead
     }
 
@@ -40,12 +53,17 @@ struct LabelCaptureView: View {
                     .frame(maxWidth: .infinity, maxHeight: 200)
                     .accessibilityLabel("Current wine label photo")
             }
-            Button { begin(.openCamera) } label: {
-                Label("Take label photo", systemImage: "camera")
-            }
+            captureButton
             PhotosPicker(selection: $selection, matching: .images, preferredItemEncoding: .current) {
                 Label("Choose label photo", systemImage: "photo.on.rectangle")
             }
+            .onChange(of: selection) { _, item in
+                guard let item else { return }
+                selection = nil // Allow choosing the same photo again, including after a failed import.
+                begin(.library(item))
+            }
+            Button("Scan barcode", systemImage: "barcode.viewfinder") { begin(.openCamera(.barcode)) }
+                .accessibilityIdentifier("label.barcode")
             if let pending {
                 HStack {
                     ProgressView().accessibilityHidden(true)
@@ -79,12 +97,14 @@ struct LabelCaptureView: View {
         } header: {
             Text("Wine label")
         } footer: {
-            Text("Label text is read on this device. Suggestions fill only empty bottle details; you can edit them before saving.")
+            Text("Labels are read on this device with Apple Intelligence when available, otherwise with text recognition. Scan both sides of the same bottle to add missing details.")
         }
-        .onChange(of: selection) { _, item in
-            guard let item else { return }
-            selection = nil // Allow choosing the same photo again, including after a failed import.
-            begin(.library(item))
+    }
+
+    // A Form distributes Section modifiers across its rows. Use one host for the picker and scan work.
+    private var captureButton: some View {
+        Button { begin(.openCamera(.label)) } label: {
+            Label("Take label photo", systemImage: "camera")
         }
         .task(id: pending?.id) {
             if let pending { await perform(pending) }
@@ -94,15 +114,49 @@ struct LabelCaptureView: View {
             let preview = await LabelImageProcessor.shared.thumbnail(data, maxDimension: 640)
             if !Task.isCancelled { thumbnail = preview }
         }
-        .fullScreenCover(isPresented: $cameraPresented) {
-            LabelCamera { result in
-                cameraPresented = false
-                switch result {
-                case .image(let image): begin(.camera(image))
-                case .cancelled: break
-                case .failed: report("The camera didn’t return a photo. Try again or choose an existing photo.")
+        .fullScreenCover(item: $camera, onDismiss: {
+            // The editor can present a lookup. Wait for the scanner to finish dismissing first.
+            guard let result = capture else { return }
+            capture = nil
+            switch result {
+            case .barcode(let code): onBarcode(code)
+            case .image(let image): begin(.camera(image))
+            }
+        }) { mode in
+            switch mode {
+            case .label:
+                LabelCamera { result in
+                    camera = nil
+                    switch result {
+                    case .image(let image): capture = .image(image)
+                    case .cancelled: break
+                    case .failed: report("The camera didn’t return a photo. Try again or choose an existing photo.")
+                    }
+                }.ignoresSafeArea()
+            case .barcode:
+                NavigationStack {
+                    BarcodeScanner { result in
+                        guard camera == .barcode else { return }
+                        camera = nil
+                        switch result {
+                        case .code(let code): capture = .barcode(code)
+                        case .unreadable: report("Couldn’t verify that barcode. Try again or choose a label photo.")
+                        case .unavailable: reportScannerUnavailable()
+                        }
+                    }
+                    .navigationTitle("Scan barcode")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel") { camera = nil }
+                        }
+                    }
+                    .safeAreaInset(edge: .bottom) {
+                        Text("Center the bottle’s EAN or UPC barcode in the frame.")
+                            .padding().frame(maxWidth: .infinity).background(.regularMaterial)
+                    }
                 }
-            }.ignoresSafeArea()
+            }
         }
     }
 
@@ -135,8 +189,8 @@ struct LabelCaptureView: View {
         do {
             let input: LabelImageProcessor.Input
             switch work.source {
-            case .openCamera:
-                await openCamera(for: work)
+            case .openCamera(let mode):
+                await openCamera(mode, for: work)
                 return
             case .camera(let image):
                 input = .camera(image)
@@ -150,6 +204,11 @@ struct LabelCaptureView: View {
             let scan = try await LabelImageProcessor.shared.process(input)
             guard current(work) else { return }
             // Read the live draft AFTER OCR, so typing while a scan is in flight is never lost.
+            if let barcodeProduct, barcodeProduct.conflicts(name: scan.suggestions.name, producer: scan.suggestions.producer) {
+                finish()
+                report("This label doesn’t match the barcode result. Nothing changed. Check the bottle or stop using the barcode before scanning again.")
+                return
+            }
             var updated = draft
             scan.suggestions.fillBlanks(in: &updated)
             updated.labelImage = scan.jpeg
@@ -161,8 +220,13 @@ struct LabelCaptureView: View {
             } else if scan.text.isEmpty {
                 report("Photo attached. No label text was found; you can enter the details manually.")
             } else {
-                report("Label read. Review the bottle details before saving.")
-                onLabelRead(updated)
+                if updated.name.isEmpty && updated.producer.isEmpty {
+                    report("Couldn’t identify the wine. Scan the barcode or enter a name from the label.")
+                } else {
+                    report(scan.usedIntelligence ? "Read with Apple Intelligence. Review the details before saving." :
+                           "Read from label text. Check the details or scan the barcode to fill gaps.")
+                }
+                onLabelRead(updated, scan.suggestions)
             }
         } catch {
             guard current(work) else { return }
@@ -171,7 +235,11 @@ struct LabelCaptureView: View {
         }
     }
 
-    private func openCamera(for work: Work) async {
+    private func reportScannerUnavailable() {
+        report("Barcode scanning isn’t available. Take or choose a photo of the barcode instead.")
+    }
+
+    private func openCamera(_ mode: CameraMode, for work: Work) async {
         var status = AVCaptureDevice.authorizationStatus(for: .video)
         if status == .notDetermined, UIImagePickerController.isSourceTypeAvailable(.camera) {
             _ = await AVCaptureDevice.requestAccess(for: .video)
@@ -185,7 +253,11 @@ struct LabelCaptureView: View {
         case .restricted:
             report("Camera access is restricted on this device. Choose an existing label photo instead.")
         case .authorized where UIImagePickerController.isSourceTypeAvailable(.camera):
-            cameraPresented = true
+            if mode == .barcode && !BarcodeScanner.available {
+                reportScannerUnavailable()
+            } else {
+                camera = mode
+            }
         default:
             report("No camera is available. Choose an existing label photo instead.")
         }

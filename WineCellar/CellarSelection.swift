@@ -7,21 +7,7 @@ enum DrinkingStatus: String, CaseIterable {
     case unknown = "Readiness unknown"
 
     init(_ bottle: Bottle, year: Int) {
-        if let end = Int(bottle.drinkThrough), end < year {
-            self = .past
-        } else if let start = Int(bottle.drinkFrom) {
-            self = start <= year ? .ready : .later
-        } else {
-            // A last year alone says nothing about when to start. Recognize explicit
-            // readiness, not a vintage, a general cellaring note or a negated phrase.
-            let note = bottle.drinkingNote.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-            let lead = note.prefix { !",.;!".contains($0) }
-            switch lead {
-            case "drikkeklar nå", "drikkeklar", "kan drikkes nå", "vinen er drikkeklar nå",
-                 "drink now", "ready to drink now", "ready to drink": self = .ready
-            default: self = .unknown
-            }
-        }
+        self = bottle.drinkingPlan(year: year).status
     }
 }
 
@@ -51,6 +37,20 @@ struct CellarSelection {
         let id: WineKey
         var bottles: [Bottle] = []
         var readyCount = 0
+        var summary: String?
+        var hasDifferentWindows = false
+
+        mutating func add(_ bottle: Bottle, plan: DrinkingPlan) {
+            if bottles.isEmpty { summary = plan.summary }
+            else if !hasDifferentWindows && summary != plan.summary { hasDifferentWindows = true }
+            bottles.append(bottle)
+            if plan.status == .ready { readyCount += 1 }
+        }
+
+        var displaySummary: String? {
+            guard hasDifferentWindows else { return summary }
+            return readyCount > 0 ? "\(readyCount) ready now · Windows vary" : "Windows vary by bottle"
+        }
     }
 
     struct Results {
@@ -71,16 +71,15 @@ struct CellarSelection {
                 let fields = [bottle.name, bottle.producer, bottle.region, bottle.vintage, bottle.source, bottle.giver]
                 guard terms.allSatisfy({ term in fields.contains { $0.localizedStandardContains(term) } }) else { continue }
             }
-            let readiness = DrinkingStatus(bottle, year: year)
-            if let status, readiness != status { continue }
+            let plan = bottle.drinkingPlan(year: year)
+            if let status, plan.status != status { continue }
             let key = WineKey(bottle)
             let index = indices[key] ?? groups.count
             if index == groups.count {
                 indices[key] = index
                 groups.append(WineGroup(id: key))
             }
-            groups[index].bottles.append(bottle)
-            if readiness == .ready { groups[index].readyCount += 1 }
+            groups[index].add(bottle, plan: plan)
         }
 
         // A mixed group appears once, with the number actually ready shown separately.
