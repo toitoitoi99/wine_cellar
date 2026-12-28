@@ -34,6 +34,35 @@ final class CellarFlowTests: XCTestCase {
     }
     #endif
 
+    func testBarcodeSharingCanBeSkippedWithoutChangingBottle() {
+        let app = XCUIApplication()
+        app.launchEnvironment["CELLAR_TEST_STORE"] = UUID().uuidString
+        app.launch()
+        app.buttons["cellar.add"].tap()
+        let name = app.textFields["editor.name"]
+        name.tap()
+        name.typeText("Barolo")
+        app.buttons["Done"].tap()
+        let manual = app.buttons["barcode.manual"]
+        if !manual.isHittable { app.swipeUp() }
+        manual.tap()
+        let field = app.textFields["barcode.number"]
+        field.tap()
+        field.typeText("841030210769")
+        let send = app.buttons["barcode.search"]
+        XCTAssertFalse(send.isEnabled)
+        field.typeText("7")
+        XCTAssertTrue(send.isEnabled)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "IP address")).firstMatch.exists)
+        let consent = XCTAttachment(screenshot: app.screenshot())
+        consent.name = "Barcode choice"
+        consent.lifetime = .keepAlways
+        add(consent)
+        app.buttons["Close"].tap()
+        XCTAssertEqual(name.value as? String, "Barolo")
+        XCTAssertTrue(app.textFields["editor.producer"].value as? String == "Not entered")
+    }
+
     func testGiftRecordsGiverAndReceivedDate() {
         let app = XCUIApplication()
         app.launchEnvironment["CELLAR_TEST_STORE"] = UUID().uuidString

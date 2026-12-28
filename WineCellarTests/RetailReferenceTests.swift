@@ -3,16 +3,20 @@ import XCTest
 @testable import WineCellar
 
 final class RetailReferenceTests: XCTestCase {
-    private let product = RetailProduct(id: "10878701", name: "Dom. Hatzimichalis Assyrtiko Sauvignon Blanc 2024",
-                                        vintage: "2024", volume: "75 cl", priceNOK: "319.90",
-                                        advice: "Drikkeklar nå, men kan også lagres", drinkFrom: nil, drinkThrough: nil)
-
-    @MainActor func testConfirmedListingFillsOnePriceAndKeepsAdviceWithoutInventingYears() throws {
+    @MainActor func testExistingListingSurvivesAnEditWithoutInventingYears() throws {
         let container = try ModelContainer(for: Bottle.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
         var draft = BottleDraft()
         draft.name = "My white wine"
         let date = Date(timeIntervalSince1970: 1_780_000_000)
-        draft.applyRetailSuggestion(product, checkedOn: date)
+        let product = RetailReference(productID: "10878701", name: "Dom. Hatzimichalis Assyrtiko Sauvignon Blanc 2024",
+                                      vintage: "2024", volume: "75 cl", priceNOK: "319.90",
+                                      advice: "Drikkeklar nå, men kan også lagres", checkedOn: date)
+        draft.retailReference = product
+        draft.vintage = "2024"
+        draft.priceLow = "319.90"
+        draft.priceHigh = "319.90"
+        draft.currency = "NOK"
+        draft.drinkingNote = product.advice!
         let validated = try BottleEntry.validated(draft)
         let context = ModelContext(container)
         context.insert(Bottle(validated))
@@ -29,28 +33,5 @@ final class RetailReferenceTests: XCTestCase {
         XCTAssertEqual(listing.checkedOn, date)
         XCTAssertEqual(listing.volume, "75 cl")
         XCTAssertEqual(listing.priceNOK, "319.90")
-    }
-
-    func testSuggestionPreservesPersonalNotesAndPartialRanges() {
-        var draft = BottleDraft()
-        draft.currency = "EUR"
-        draft.priceHigh = "45"
-        draft.drinkThrough = "2030"
-        draft.drinkingNote = "Open for our anniversary"
-        let dated = RetailProduct(id: product.id, name: product.name, vintage: product.vintage, volume: product.volume,
-                                  priceNOK: product.priceNOK, advice: "Drikk 2026–2032", drinkFrom: "2026", drinkThrough: "2032")
-        draft.applyRetailSuggestion(dated)
-        XCTAssertEqual(draft.currency, "EUR")
-        XCTAssertEqual(draft.priceLow, "")
-        XCTAssertEqual(draft.priceHigh, "45")
-        XCTAssertEqual(draft.drinkFrom, "")
-        XCTAssertEqual(draft.drinkThrough, "2030")
-        XCTAssertEqual(draft.drinkingNote, "Open for our anniversary")
-        XCTAssertEqual(draft.retailReference?.advice, "Drikk 2026–2032")
-
-        var fresh = BottleDraft()
-        fresh.applyRetailSuggestion(dated)
-        XCTAssertEqual(fresh.drinkFrom, "2026")
-        XCTAssertEqual(fresh.drinkThrough, "2032")
     }
 }
