@@ -20,6 +20,13 @@ enum WineService {
     }
 
     static func data(for request: URLRequest) async throws -> Data {
+        let (data, http) = try await response(for: request)
+        if http.statusCode == 404 { throw URLError(.resourceUnavailable) }
+        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        return data
+    }
+
+    static func response(for request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         var request = request
         request.timeoutInterval = 12
         request.setValue("WineCellar/1.0 (https://github.com/toitoitoi99/wine_cellar/issues)", forHTTPHeaderField: "User-Agent")
@@ -27,9 +34,7 @@ enum WineService {
         guard let http = response as? HTTPURLResponse, response.url?.host == request.url?.host else {
             throw URLError(.badServerResponse)
         }
-        if http.statusCode == 404 { throw URLError(.resourceUnavailable) }
-        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
-        return data
+        return (data, http)
     }
 }
 

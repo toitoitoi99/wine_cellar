@@ -210,7 +210,12 @@ struct BottleEditor: View {
                 }
             }
             .sheet(isPresented: $reviewSearch) {
-                LabelSearchView(destination: $destination, search: WineSearch(draft))
+                LabelSearchView(destination: $destination, bottle: draft) { updated in
+                    if barcodeProduct?.conflicts(name: updated.name, producer: updated.producer) == true {
+                        barcodeProduct = nil
+                    }
+                    draft = updated
+                }
             }
             .alert("Couldn’t save bottle", isPresented: Binding(
                 get: { saveError != nil },

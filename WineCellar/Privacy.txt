@@ -10,7 +10,13 @@ Taking a photo or choosing an image is optional. Wine Cellar reads labels and ba
 
 Optional wine searches
 
-Scanning a label or changing the search destination does not contact a website. Review and edit the suggested search before choosing “Search Vinmonopolet” or “Search Vivino”. This opens the chosen site in your browser or another app with the displayed text, not your label photo, full transcription or notes. International searches use Vivino and omit the vintage by default. These sites receive your IP address and may use cookies under their own policies.
+International searches first use a catalogue on this device. Scanning a label, editing a query and reviewing offline matches do not contact a website. You choose which details to keep. The app uses the vintage on your bottle, not the year of a catalogue entry.
+
+“Search ELID.wine online” is optional. Each time you confirm “Send search”, ELID.wine receives the displayed text. Opening an online match sends its public wine identifier for details. ELID.wine sees your IP address and the app name and version, and logs requests to improve matching and coverage. It does not receive your photo, full label transcription, notes or cellar from the app. The provider does not specify a retention period in its API documentation. For details or deletion requests see https://elid.wine/api or contact rvt@elid.wine. Deleting a bottle does not remove provider logs.
+
+The on-device catalogue is adapted from Liv-ex LWIN (https://www.liv-ex.com/lwin/), 27 December 2026. Wine entries were selected, reformatted and indexed. Online wine data powered by ELID.wine (https://elid.wine/). Core catalogue data is licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Wine Cellar does not import ELID vintage fact sheets.
+
+Choosing “Search Vinmonopolet” opens the displayed search in your browser or another app. Vinmonopolet receives your IP address and may use cookies under its own policy.
 
 When you separately request an in-app Vinmonopolet lookup, the app sends search terms from the wine name, vintage and producer to Vinmonopolet. It tries the wine name and vintage first when available, and may search again without the year or with the producer. If you edit the search, the app sends the text you submit instead. The in-app browser uses a temporary session. Wine Cellar does not send your photos or cellar notes to the retailer.
 

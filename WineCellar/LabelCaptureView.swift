@@ -103,7 +103,7 @@ struct LabelCaptureView: View {
             Text("Wine label")
         } footer: {
             if destination == .international {
-                Text("For wines outside Vinmonopolet. Review the name and producer before opening Vivino. The photo isn’t sent.")
+                Text("Search international wines on this device, even offline. Review a match to fill in bottle details. Online search is optional.")
             } else {
                 Text("Labels are read on this device. Review the search before opening Vinmonopolet, or choose International for other wines.")
             }
