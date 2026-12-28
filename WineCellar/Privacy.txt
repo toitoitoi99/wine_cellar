@@ -2,27 +2,27 @@ Wine Cellar privacy policy
 
 Your cellar
 
-Wine Cellar stores your bottle details, label images, recognized text and tasting history on your device. When iCloud is enabled for Wine Cellar, Apple also stores these records in your private iCloud database to sync across your devices. The developer has no access to that database. The app has no advertising or analytics and does not track you.
+Wine Cellar stores bottle details, label photos, recognized text and tasting history on your device. When iCloud is enabled for Wine Cellar, Apple also stores these records in your private iCloud database to sync across your devices. The developer has no access to that database. Wine Cellar has no advertising or analytics SDKs and does not track you.
 
 Photos and camera
 
 Taking a photo or choosing an image is optional. Wine Cellar reads labels and barcodes on your device. When available, Apple Intelligence interprets the label text and, on iOS 27 or later, the image itself using the on-device model. You can enter details by hand and change camera access in Settings.
 
-Optional wine searches
+Optional barcode search
 
-International searches first use a catalogue on this device. Scanning a label, editing a query and reviewing offline matches do not contact a website. You choose which details to keep. The app uses the vintage on your bottle, not the year of a catalogue entry.
+Scanning alone does not send a request. Each time you choose “Send barcode to Open Food Facts”, the app sends the product code to identify the bottle. Open Food Facts also receives your IP address, request time and app identifier and version. It does not receive your photo, full label text, notes, account or a unique device identifier from Wine Cellar. Close the prompt to skip the search. You can enter details manually and get drinking estimates offline.
 
-“Search ELID.wine online” is optional. Each time you confirm “Send search”, ELID.wine receives the displayed text. Opening an online match sends its public wine identifier for details. ELID.wine sees your IP address and the app name and version, and logs requests to improve matching and coverage. It does not receive your photo, full label transcription, notes or cellar from the app. The provider does not specify a retention period in its API documentation. For details or deletion requests see https://elid.wine/api or contact rvt@elid.wine. Deleting a bottle does not remove provider logs.
+Open Food Facts may keep request logs, including the code and IP address, for security, technical analysis and usage statistics. Its policy lists three years for visitor logs and does not specify a separate period for barcode requests. For access or deletion requests, contact privacy@openfoodfacts.org. See https://api-docs.openfoodfacts.org/privacy. Deleting a bottle does not erase provider logs.
 
-The on-device catalogue is adapted from Liv-ex LWIN (https://www.liv-ex.com/lwin/), 27 December 2026. Wine entries were selected, reformatted and indexed. Online wine data powered by ELID.wine (https://elid.wine/). Core catalogue data is licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Wine Cellar does not import ELID vintage fact sheets.
+Review a match before using it. Product data from Open Food Facts (https://world.openfoodfacts.org) is available under the Open Database License (ODbL 1.0): https://world.openfoodfacts.org/terms-of-use. Only details you accept are added to the form.
 
-Choosing “Search Vinmonopolet” opens the displayed search in your browser or another app. Vinmonopolet receives your IP address and may use cookies under its own policy.
+External websites
 
-When you separately request an in-app Vinmonopolet lookup, the app sends search terms from the wine name, vintage and producer to Vinmonopolet. It tries the wine name and vintage first when available, and may search again without the year or with the producer. If you edit the search, the app sends the text you submit instead. The in-app browser uses a temporary session. Wine Cellar does not send your photos or cellar notes to the retailer.
+If you choose a link, your browser or another app opens the site. Vinmonopolet receives the displayed search terms or a saved product number, UPCitemdb and Open Food Facts product links include the barcode, and Caviste may receive a regional chart name. The Sommelier’s Window link opens its home page. These sites receive your IP address and may use cookies under their own policies. Wine Cellar does not read the pages or import their results.
 
-Choosing “Look up barcode” sends the barcode to Open Food Facts and, if the result is missing, incomplete or unavailable, UPCitemdb. You can review the result before using it. If you choose to search Vinmonopolet, Wine Cellar can try names and producers from both your label and the accepted barcode result. Data from Open Food Facts is available under the Open Database License: https://world.openfoodfacts.org/terms-of-use.
+Earlier versions
 
-Choosing “Find vintage window” sends the wine name and producer to Sommelier’s Window to search existing predictions. The app matches the vintage locally and requests the matching wine by its public identifier. If no exact forecast is available, Wine Cellar may request a public regional chart from Caviste (cavisteapp.com). Only the chart name, such as Alsace Pinot Gris, is sent to Caviste. Your device selects the vintage and calculates any local estimates. None of these search services receive your label photo, tasting notes or cellar. Each receives your IP address and its own privacy policy applies.
+If your version offers automatic Vinmonopolet lookup, turn off “Look up after scanning” to stop automatic searches. Those versions can send wine names, producers, vintages or edited searches to the embedded store and load product images. Older barcode searches may also send the code to UPCitemdb. “Find vintage window” can send wine names, producers and wine identifiers to Sommelier’s Window and request regional charts from Caviste. Each service receives your IP address and its own policy applies.
 
 Keeping and deleting records
 

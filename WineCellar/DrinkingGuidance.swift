@@ -88,29 +88,6 @@ struct DrinkingPlan {
 }
 
 extension BottleDraft {
-    var canCheckWindow: Bool {
-        let year = vintage.trimmingCharacters(in: .whitespacesAndNewlines)
-        return drinkFrom.isEmpty && drinkThrough.isEmpty && year.count == 4 &&
-            (1800...DrinkingEstimate.currentYear).contains(Int(year) ?? 0)
-    }
-
-    mutating func applyWindow(_ suggestion: WindowSuggestion) {
-        guard canCheckWindow, let search = WineSearch(self) else { return }
-        switch suggestion {
-        case .wine(let window):
-            guard VintageWindow.matches(search, name: window.name, producer: window.producer, vintage: window.vintage) else { return }
-        case .regional(let guide, let year, _):
-            guard year == Int(search.vintage), RegionalGuide.match(self) == guide else { return }
-        }
-        drinkFrom = String(suggestion.years.start)
-        drinkThrough = String(suggestion.years.end)
-        let citation = suggestion.citation
-        if !drinkingNote.contains(citation) {
-            if !drinkingNote.isEmpty { drinkingNote += "\n" }
-            drinkingNote += citation
-        }
-    }
-
     var listedAdvice: String? {
         guard let advice = retailReference?.advice, drinkingNote == advice else { return nil }
         return advice

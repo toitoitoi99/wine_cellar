@@ -6,7 +6,7 @@ struct BarcodeReview: View {
     let labelName: String
     let labelProducer: String
     @Binding var lastBarcode: String?
-    let confirm: (BarcodeProduct?, Bool) -> Void
+    let confirm: (BarcodeProduct) -> Void
     @State private var typedCode = ""
     @State private var verified = false
     private var barcode: String { scan.id.isEmpty ? typedCode : scan.id }
@@ -34,7 +34,7 @@ struct BarcodeReview: View {
                     if let product {
                         Text(product.name.isEmpty ? product.producer : product.name).font(.headline)
                         Text([product.producer, product.quantity ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
-                        Link(product.source.rawValue, destination: product.url)
+                        Link("Open Food Facts · Open Database License", destination: product.url)
                         if product.conflicts(name: labelName, producer: labelProducer) {
                             Text("The barcode and bottle details don’t agree. Check the label before combining them.")
                                 .foregroundStyle(.orange)
@@ -42,31 +42,30 @@ struct BarcodeReview: View {
                         }
                         Text("A barcode can cover several vintages. Only blank fields will be filled.")
                             .font(.footnote).foregroundStyle(.secondary)
-                        Group {
-                            Button("Use details and search Vinmonopolet") { confirm(product, true); dismiss() }
-                                .accessibilityIdentifier("barcode.retail")
-                            Button("Use details only") { confirm(product, false); dismiss() }
-                                .accessibilityIdentifier("barcode.apply")
-                        }
-                        .disabled(!verified && product.conflicts(name: labelName, producer: labelProducer))
+                        Button("Use details") { confirm(product); dismiss() }
+                            .accessibilityIdentifier("barcode.apply")
+                            .disabled(!verified && product.conflicts(name: labelName, producer: labelProducer))
                     } else if requested {
-                        ProgressView("Checking barcode databases…")
+                        ProgressView("Checking Open Food Facts…")
                     } else {
                         if let message { Text(message) }
-                        Button("Look up barcode") { requested = true }.accessibilityIdentifier("barcode.search")
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Open Food Facts receives the code and your IP address and may keep request logs for security and statistics. No photos or notes are sent. Close to skip.")
+                                .foregroundStyle(.secondary)
+                            Link("Open Food Facts privacy policy", destination: URL(string: "https://api-docs.openfoodfacts.org/privacy")!)
+                                .buttonStyle(.borderless)
+                        }
+                        .font(.footnote)
+                        Button("Send barcode to Open Food Facts") { requested = true }.accessibilityIdentifier("barcode.search")
                             .disabled(WineBarcode.validated(barcode) == nil)
                     }
-                } footer: {
-                    Text("Only the code goes to Open Food Facts (Open Database License), then UPCitemdb if needed. Photos stay private.")
                 }
-                if !labelName.isEmpty || !labelProducer.isEmpty {
-                    Section("From your bottle") {
-                        Text([labelProducer, labelName].filter { !$0.isEmpty }.joined(separator: " · "))
-                        Button("Search Vinmonopolet with label only") { confirm(nil, true); dismiss() }
-                            .disabled(requested)
+                if let code = WineBarcode.validated(barcode), !requested {
+                    Section {
+                        Link("Check on UPCitemdb ↗", destination: URL(string: "https://www.upcitemdb.com/upc/\(code)")!)
+                    } footer: {
+                        Text("Opens this barcode in your browser. No results are imported.")
                     }
-                } else if message != nil && product == nil {
-                    Button("Return to scan the front label") { dismiss() }
                 }
             }
             .navigationTitle("Identify bottle")
@@ -80,7 +79,7 @@ struct BarcodeReview: View {
                 let result = try await BarcodeProduct.lookup(barcode)
                 guard !Task.isCancelled else { return }
                 product = result
-                if product == nil { message = "Neither database identified this code. Try the wine name or scan the front label." }
+                if product == nil { message = "No match in Open Food Facts. Check the code or enter the wine by hand." }
             } catch {
                 message = "Couldn’t complete the barcode search. Try again later or use the label."
             }
@@ -127,7 +126,7 @@ struct DrinkingGuidance: View {
                 }
             } else {
                 Text(vintage.isEmpty ? "Add a vintage to estimate the drinking years." :
-                     "No reliable range yet. Check the vintage window or enter the years on the bottle.")
+                     "No reliable range yet. Check a vintage chart or enter the years on the bottle.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
             if plan.status == .past {
@@ -141,67 +140,5 @@ struct DrinkingGuidance: View {
             }
         }
         .padding(.vertical, 4)
-    }
-}
-
-struct VintageReview: View {
-    let search: WineSearch
-    let guide: RegionalGuide?
-    let fallback: DrinkingPlan
-    let retailerAdvice: String?
-    let accept: (WindowSuggestion) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var window: WindowSuggestion?
-    @State private var message: String?
-    @State private var attempt = 0
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    if let window {
-                        Text("\(search.identity) · \(search.vintage)").font(.headline)
-                        let years = window.years
-                        let plan = DrinkingPlan(from: String(years.start), through: String(years.end), note: "",
-                                                estimate: nil, year: DrinkingEstimate.currentYear)
-                        LabeledContent(plan.readiness, value: plan.window ?? "")
-                            .accessibilityIdentifier("window.years")
-                        switch window {
-                        case .wine(let wine):
-                            Link("Sommelier’s Window · \(wine.name)", destination: wine.url)
-                            Text("AI estimate for this wine and vintage. Assumes proper storage. Check the match before saving.")
-                                .font(.footnote).foregroundStyle(.secondary)
-                            Button("Use this window") { accept(window); dismiss() }.accessibilityIdentifier("window.accept")
-                        case .regional(let chart, _, _):
-                            Link("Caviste · \(chart.rawValue) · \(search.vintage)", destination: chart.url)
-                            Text("Regional estimate, not a forecast for this producer. No exact window was available from Sommelier’s Window. Assumes good storage.")
-                                .font(.footnote).foregroundStyle(.secondary)
-                            Button("Use regional estimate") { accept(window); dismiss() }
-                                .accessibilityIdentifier("window.acceptRegional")
-                        }
-                    } else if let message {
-                        Text(message)
-                        if fallback.estimate != nil || fallback.adviceStatus != nil {
-                            DrinkingGuidance(plan: fallback, retailerAdvice: retailerAdvice, vintage: search.vintage)
-                        }
-                        Button("Try again") { attempt += 1 }
-                    } else {
-                        ProgressView("Checking \(search.identity) · \(search.vintage)…")
-                    }
-                }
-            }
-            .navigationTitle("Vintage guidance")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Close") { dismiss() } }
-        }
-        .task(id: attempt) {
-            message = nil
-            do {
-                window = try await WindowSuggestion.lookup(search, guide: guide)
-                if window == nil { message = "No matching published window for \(search.identity) · \(search.vintage). Check the name, region and vintage." }
-            } catch {
-                message = "Couldn’t check all sources. Your dates are unchanged."
-            }
-        }
     }
 }
