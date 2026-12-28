@@ -1,7 +1,8 @@
 import Foundation
 
-/// Build the exact query shown beside the external link, never a transcription or a note.
+/// Keep the full identity for international matching and the short store query for Vinmonopolet.
 struct WineSearch {
+    let identity: String
     let base: String
     let vintage: String
     var query: String { vintage.isEmpty ? base : "\(base) \(vintage)" }
@@ -26,18 +27,27 @@ struct WineSearch {
         let name = clean(draft.name)
         let producer = clean(draft.producer).replacing(#/(?i)^(?:azienda\s+(?:vinicola|agricola|vitivinicola)|az\.\s*(?:vin|agr)\.)\s+/#, with: "")
         let maker = Set(RetailMatch.words(producer))
+        let title = Set(RetailMatch.words(name))
+        if maker.isSubset(of: title) {
+            identity = name
+        } else if title.isSubset(of: maker) {
+            identity = producer
+        } else {
+            // A label can repeat part of the producer: “Domaine Morel” + “Morel Chablis”.
+            let rest = name.split(separator: " ").drop { word in
+                let tokens = RetailMatch.words(String(word))
+                return !tokens.isEmpty && tokens.allSatisfy(maker.contains)
+            }
+            identity = producer + " " + rest.joined(separator: " ")
+        }
         let short = WineStyle.shortName(name, excluding: maker)
         let prefixes: Set<String> = ["de", "du", "des", "la", "le", "the", "di", "del", "della", "da", "dom", "domaine", "chateau", "bodega", "bodegas", "estate", "winery", "tenuta", "azienda", "agricola", "vinicola", "vitivinicola", "vin", "wine", "comune"]
         if !maker.isEmpty && !short.isEmpty && RetailMatch.words(short).allSatisfy(prefixes.contains) {
             base = producer
         } else if !short.isEmpty {
             base = short
-        } else if maker.isEmpty || maker.isSubset(of: RetailMatch.words(name)) {
-            base = name
-        } else if name.isEmpty || Set(RetailMatch.words(name)).isSubset(of: maker) {
-            base = producer
         } else {
-            base = producer + " " + name
+            base = identity
         }
         guard base.contains(where: \.isLetter) else { return nil }
         let year = draft.vintage.trimmingCharacters(in: .whitespacesAndNewlines)
