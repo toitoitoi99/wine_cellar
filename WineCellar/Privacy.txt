@@ -8,6 +8,14 @@ Photos and camera
 
 Taking a photo or choosing an image is optional. Wine Cellar reads labels and barcodes on your device. When available, Apple Intelligence interprets the label text and, on iOS 27 or later, the image itself using the on-device model. You can enter details by hand and change camera access in Settings.
 
+International wine search
+
+International searches the built-in catalogue on your device. No internet connection is needed to find and apply a local match.
+
+“Search ELID.wine online” is optional. Each time you confirm “Send search”, ELID.wine receives the displayed text. Opening an online match sends its public wine identifier for details. ELID.wine sees your IP address and the app name and version, and logs requests to improve matching and coverage. The app does not attach your photo, label transcription, notes or cellar. The provider does not specify a retention period in its API documentation. For details or deletion requests see https://elid.wine/api or contact rvt@elid.wine. Deleting a bottle does not remove provider logs.
+
+The on-device catalogue is adapted from Liv-ex LWIN (https://www.liv-ex.com/lwin/), 27 December 2026. Wine entries were selected, reformatted and indexed. Online wine data powered by ELID.wine (https://elid.wine/). Core catalogue data is licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Wine Cellar does not import ELID vintage fact sheets.
+
 Optional barcode search
 
 Scanning alone does not send a request. Each time you choose “Send barcode to Open Food Facts”, the app sends the product code to identify the bottle. Open Food Facts also receives your IP address, request time and app identifier and version. It does not receive your photo, full label text, notes, account or a unique device identifier from Wine Cellar. Close the prompt to skip the search. You can enter details manually and get drinking estimates offline.

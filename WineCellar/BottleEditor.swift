@@ -10,6 +10,8 @@ struct BottleEditor: View {
     @State private var draft: BottleDraft
     @State private var saveError: String?
     @State private var processingLabel = false
+    @State private var destination = LabelDestination.vinmonopolet
+    @State private var reviewSearch = false
     @State private var barcode: BarcodeReview.Scan?
     @State private var barcodeProduct: BarcodeProduct?
     @State private var lastBarcode: String?
@@ -45,8 +47,8 @@ struct BottleEditor: View {
                         Text("Each bottle gets its own record. Enter the price per bottle.")
                     }
                 }
-                LabelCaptureView(draft: $draft, isProcessing: $processingLabel, barcodeProduct: barcodeProduct,
-                                 onBarcode: showBarcode) { scanned, suggestions in
+                LabelCaptureView(destination: $destination, draft: $draft, isProcessing: $processingLabel,
+                                 barcodeProduct: barcodeProduct, onBarcode: showBarcode) { scanned, suggestions in
                     labelYears = suggestions.vintageCandidates
                     if labelYears.count > 1 || (!labelYears.isEmpty && !labelYears.contains(scanned.vintage)) {
                         typing = false
@@ -68,6 +70,12 @@ struct BottleEditor: View {
                         }
                     }
                     textRow("Wine region", text: $draft.region, id: "region")
+                    Button("Search for wine", systemImage: "magnifyingglass") {
+                        typing = false
+                        reviewSearch = true
+                    }
+                    .accessibilityIdentifier("search.review")
+                    .disabled(processingLabel)
                 } header: {
                     Text("Wine")
                 } footer: {
@@ -90,17 +98,6 @@ struct BottleEditor: View {
                     Text("Barcode")
                 } footer: {
                     Text("Look up a barcode only if you want to share it with Open Food Facts.")
-                }
-                if let search = WineSearch(draft) {
-                    Section {
-                        Link(destination: search.url) {
-                            Label("Search Vinmonopolet", systemImage: "arrow.up.right.square")
-                        }
-                        .accessibilityIdentifier("retail.search")
-                        .disabled(processingLabel)
-                    } footer: {
-                        Text("Opens “\(search.query)” in your browser. Vinmonopolet or its partners handle all orders, purchases and collection. Enter any details you want to keep by hand.")
-                    }
                 }
                 if let reference = draft.retailReference {
                     Section("Vinmonopolet listing") { RetailReferenceRows(reference: reference) }
@@ -163,6 +160,14 @@ struct BottleEditor: View {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Done") { typing = false }
+                }
+            }
+            .sheet(isPresented: $reviewSearch) {
+                LabelSearchView(destination: $destination, bottle: draft) { updated in
+                    if barcodeProduct?.conflicts(name: updated.name, producer: updated.producer) == true {
+                        barcodeProduct = nil
+                    }
+                    draft = updated
                 }
             }
             .sheet(item: $barcode) { scan in
@@ -240,9 +245,12 @@ struct BottleEditor: View {
     }
 
     private func afterLabel(_ scanned: BottleDraft) {
-        if (scanned.name.isEmpty || scanned.producer.isEmpty),
+        typing = false
+        if scanned.name.isEmpty && scanned.producer.isEmpty,
            let code = LabelSuggestions.barcode(in: scanned.recognizedText), code != barcodeProduct?.code {
             showBarcode(code)
+        } else {
+            reviewSearch = true
         }
     }
 

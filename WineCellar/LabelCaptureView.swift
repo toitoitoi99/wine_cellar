@@ -5,6 +5,7 @@ import UIKit
 
 @MainActor
 struct LabelCaptureView: View {
+    @Binding var destination: LabelDestination
     @Binding var draft: BottleDraft
     @Binding var isProcessing: Bool
     let onBarcode: (String) -> Void
@@ -36,8 +37,10 @@ struct LabelCaptureView: View {
         var offersSettings = false
     }
 
-    init(draft: Binding<BottleDraft>, isProcessing: Binding<Bool>, barcodeProduct: BarcodeProduct?,
-         onBarcode: @escaping (String) -> Void, onLabelRead: @escaping (BottleDraft, LabelSuggestions) -> Void) {
+    init(destination: Binding<LabelDestination>, draft: Binding<BottleDraft>, isProcessing: Binding<Bool>,
+         barcodeProduct: BarcodeProduct?, onBarcode: @escaping (String) -> Void,
+         onLabelRead: @escaping (BottleDraft, LabelSuggestions) -> Void) {
+        _destination = destination
         self.barcodeProduct = barcodeProduct
         _draft = draft
         _isProcessing = isProcessing
@@ -53,6 +56,8 @@ struct LabelCaptureView: View {
                     .frame(maxWidth: .infinity, maxHeight: 200)
                     .accessibilityLabel("Current wine label photo")
             }
+            LabelDestinationPicker(destination: $destination)
+                .disabled(isProcessing)
             captureButton
             PhotosPicker(selection: $selection, matching: .images, preferredItemEncoding: .current) {
                 Label("Choose label photo", systemImage: "photo.on.rectangle")
@@ -97,7 +102,11 @@ struct LabelCaptureView: View {
         } header: {
             Text("Wine label")
         } footer: {
-            Text("Labels are read on this device with Apple Intelligence when available, otherwise with text recognition. Scan both sides of the same bottle to add missing details.")
+            if destination == .international {
+                Text("Search international wines on this device, even offline. Review a match to fill in bottle details. Online search is optional.")
+            } else {
+                Text("Labels are read on this device. Review the search before opening Vinmonopolet, or choose International for other wines.")
+            }
         }
     }
 

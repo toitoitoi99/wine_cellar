@@ -5,7 +5,7 @@ struct WineStyle: Equatable {
     let grapes: Set<String>
     private let designation: String?
 
-    private static let variety = #/\b(?:pinot (?:gris|grigio|noir|blanc|bianco|nero|meunier)|cabernet (?:sauvignon|franc)|sauvignon blanc|chenin blanc|gruner veltliner|riesling|gewurztraminer|chardonnay|merlot|syrah|shiraz|malbec|grenache|garnacha|tempranillo|nebbiolo|sangiovese|barbera|zinfandel|primitivo|viognier|assyrtiko|albarino|verdejo|glera)\b/#
+    private static let variety = #/\b(?:pinot (?:gris|grigio|noir|blanc|bianco|nero|meunier)|cabernet (?:sauvignon|franc)|sauvignon blanc|chenin blanc|gruner veltliner|riesling|gewurztraminer|auxerrois|chardonnay|merlot|syrah|shiraz|malbec|grenache|garnacha|tempranillo|nebbiolo|sangiovese|barbera|zinfandel|primitivo|viognier|assyrtiko|albarino|verdejo|glera)\b/#
     private static let grade = #/\b(?:grande reserve|reserve person(?:n)?elle|gran reserva|reserva|riserva|crianza|grand cru(?: classe)?|premier cru)\b/#
 
     static func isVariety(_ folded: String) -> Bool { folded.wholeMatch(of: variety) != nil }
