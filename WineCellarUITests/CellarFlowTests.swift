@@ -59,8 +59,12 @@ final class CellarFlowTests: XCTestCase {
         consent.lifetime = .keepAlways
         add(consent)
         app.buttons["Close"].tap()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
+        // The form may recycle the wine fields while scrolled to the barcode section.
+        for _ in 0..<3 where !name.isHittable { app.swipeDown() }
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
         XCTAssertEqual(name.value as? String, "Barolo")
-        XCTAssertTrue(app.textFields["editor.producer"].value as? String == "Not entered")
+        XCTAssertEqual(app.textFields["editor.producer"].value as? String, "Not entered")
     }
 
     func testGiftRecordsGiverAndReceivedDate() {
