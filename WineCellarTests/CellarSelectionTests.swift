@@ -32,9 +32,9 @@ final class CellarSelectionTests: XCTestCase {
         draft.producer = "PALLADINO"
         draft.vintage = "2021"
         let advice = "Drikkeklar nå, men kan også lagres"
-        let product = RetailProduct(id: "4934101", name: "Palladino Barolo 2021", vintage: "2021", volume: "75 cl",
-                                    priceNOK: "429.00", advice: advice, drinkFrom: nil, drinkThrough: nil)
-        draft.applyRetailSuggestion(product)
+        draft.retailReference = RetailReference(productID: "4934101", name: "Palladino Barolo 2021", vintage: "2021",
+                                                volume: "75 cl", priceNOK: "429.00", advice: advice, checkedOn: .now)
+        draft.drinkingNote = advice
         let preview = draft.drinkingPlan(year: 2026)
         XCTAssertEqual(preview.status, .ready)
         XCTAssertEqual(preview.window, "2026–2036")

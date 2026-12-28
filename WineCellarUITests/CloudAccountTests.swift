@@ -19,6 +19,13 @@ final class CloudAccountTests: XCTestCase {
         image.name = "iCloud account"
         image.lifetime = .keepAlways
         add(image)
+        app.buttons["Privacy policy"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Open Food Facts")).firstMatch.waitForExistence(timeout: 5))
+        let policy = XCTAttachment(screenshot: app.screenshot())
+        policy.name = "Bundled policy"
+        policy.lifetime = .keepAlways
+        add(policy)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         app.buttons["Done"].tap()
         XCTAssertTrue(app.buttons["cellar.add"].waitForExistence(timeout: 5))
     }

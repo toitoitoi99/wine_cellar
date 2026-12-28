@@ -27,6 +27,22 @@ struct CloudAccountView: View {
                     Text("Your bottles, label photos and notes sync privately between devices using the same Apple Account with iCloud enabled for Wine Cellar.")
                     Text("You can keep using your cellar offline. Changes may take time to appear on other devices. Sync is not a separate backup.")
                 }
+                Section {
+                    NavigationLink("Privacy policy") {
+                        ScrollView {
+                            if let file = Bundle.main.url(forResource: "Privacy", withExtension: "txt"),
+                               let policy = try? String(contentsOf: file, encoding: .utf8) {
+                                Text(verbatim: policy).textSelection(.enabled).padding()
+                            }
+                            Link("Read the policy online", destination: URL(string: "https://github.com/toitoitoi99/wine_cellar/blob/main/WineCellar/Privacy.txt")!)
+                                .padding()
+                        }
+                        .navigationTitle("Privacy policy")
+                    }
+                    Link("Wine Cellar support", destination: URL(string: "https://github.com/toitoitoi99/wine_cellar/issues")!)
+                } footer: {
+                    Text("Support requests are public. Don’t post personal information, photos or cellar records.")
+                }
             }
             .navigationTitle("iCloud sync")
             .navigationBarTitleDisplayMode(.inline)
