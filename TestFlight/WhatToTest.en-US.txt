@@ -1,0 +1,6 @@
+Wine Cellar 1.0
+
+- Photograph a wine label or choose a photo. Check the suggested wine, producer and vintage before saving. Label recognition runs on your iPhone.
+- Try a barcode. You can skip the search or send the code to Open Food Facts and review the result before using it.
+- Check the estimated drinking years offline, or enter your own dates. Wine websites open separately and do not fill in prices or advice.
+- Save a bottle, find it in your cellar and record a tasting. Open the clock to see your drinking history or the cloud to view sync and privacy information.
